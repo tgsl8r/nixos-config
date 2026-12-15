@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nix flake check:*)", "Bash(nix build:*)", "Bash(nix eval:*)",
+      "Bash(nix fmt:*)", "Bash(nixos-rebuild build:*)", "Bash(nvd:*)",
+      "Bash(statix:*)", "Bash(deadnix:*)",
+      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)"
+    ],
+    "ask": ["Bash(nix flake update:*)"],
+    "deny": [
+      "Bash(sudo:*)", "Bash(nixos-rebuild switch:*)", "Bash(nixos-rebuild boot:*)",
+      "Bash(nixos-rebuild test:*)", "Bash(nh os:*)", "Bash(nix-collect-garbage:*)",
+      "Bash(git commit:*)", "Bash(git push:*)", "Bash(git reset --hard:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/nix-lint.sh" }]
+      }
+    ]
+  }
+}
