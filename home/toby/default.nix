@@ -3,6 +3,7 @@
   imports = [
     ./foot.nix
     ./git.nix
+    ./nvim.nix
     ./shell
     ./ssh.nix
     ./theme
