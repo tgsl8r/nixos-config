@@ -1,9 +1,11 @@
 { pkgs, ... }:
 {
   imports = [
+    ./foot.nix
     ./git.nix
     ./shell
     ./ssh.nix
+    ./theme
   ];
 
   xdg.enable = true;
