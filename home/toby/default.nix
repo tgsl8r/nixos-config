@@ -6,6 +6,7 @@
     ./shell
     ./ssh.nix
     ./theme
+    ./tmux
   ];
 
   xdg.enable = true;
