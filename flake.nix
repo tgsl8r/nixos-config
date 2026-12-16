@@ -33,6 +33,8 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                # Move pre-existing files aside instead of failing activation
+                backupFileExtension = "hm-bak";
                 extraSpecialArgs = { inherit inputs hostname user; };
                 users.${user} = import ./home/${user};
               };

@@ -1,9 +1,12 @@
 { pkgs, ... }:
 {
-  # One module per topic; raw config files live next to the module that uses them.
   imports = [
     ./git.nix
+    ./shell
+    ./ssh.nix
   ];
+
+  xdg.enable = true;
 
   home = {
     stateVersion = "26.11"; # don't change

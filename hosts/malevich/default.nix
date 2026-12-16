@@ -73,6 +73,7 @@
   users.users.toby = {
     isNormalUser = true;
     description = "toby";
+    shell = pkgs.zsh;
     extraGroups = [
       "networkmanager"
       "wheel"
