@@ -18,7 +18,10 @@ nix-config/
 │   ├── default.nix           # host-specific NixOS config
 │   └── hardware-configuration.nix
 ├── modules/nixos/            # shared NixOS modules (applied to every host)
-├── home/<user>/default.nix   # home-manager config (dotfiles, user packages, programs.*)
+├── home/<user>/
+│   ├── default.nix           # home-manager entry point: imports one module per topic
+│   └── <topic>.nix           # e.g. git.nix; raw config files sit next to their module
+├── PLAN.md                   # dotfiles migration plan (temporary)
 ├── CLAUDE.md                 # instructions for Claude Code
 └── .claude/                  # Claude Code settings + hooks
 ```
@@ -55,7 +58,7 @@ Run commands from the repo root. To run them from anywhere, use `~/nix-config#ma
 
 1. Edit the relevant file:
    - System-wide or host-level: `hosts/<host>/default.nix`, or a shared module in `modules/nixos/`.
-   - User-level (dotfiles, CLI tools, git, shell, editor): `home/<user>/default.nix`.
+   - User-level (dotfiles, CLI tools, git, shell, editor): the topic module in `home/<user>/`. A new topic gets its own file, imported from `home/<user>/default.nix`.
 2. `git add`. **Flakes ignore untracked files.**
 3. `nix flake check` (or at least `nixos-rebuild build --flake .#malevich`).
 4. `nh os switch`. It shows the package diff, then asks for sudo.
@@ -87,6 +90,31 @@ Find options with:
   home.file.".bar".text = "...";
   ```
 - Managed files are read-only symlinks into `/nix/store`. Edit them here, not in place. That also means `git config --global` and in-app settings writers won't persist.
+
+### Neovim config
+
+The neovim config is **not** managed by this repo. It lives in its own repo (shared with machines that don't run Nix) and is cloned by hand. home-manager provides neovim and the tools it uses (language servers, formatters, debug adapters, tree-sitter), and leaves `~/.config/nvim` alone.
+
+The config must be a writable checkout. `vim.pack` writes `nvim-pack-lock.json` into the config directory, which a read-only `/nix/store` link would break.
+
+On a new machine, after the first switch:
+
+```bash
+git clone https://github.com/tgsl8r/nvim.git ~/.config/nvim   # or git@github.com:tgsl8r/nvim.git once an SSH key is set up
+nvim   # the first start installs the plugins pinned in nvim-pack-lock.json
+```
+
+To update plugins, run `:lua vim.pack.update()` in neovim, then commit the lockfile in the nvim repo.
+
+The nvim wrapper sets `NVIM_NO_MASON=1`, so the config uses the Nix-provided tools on its PATH instead of Mason. Elsewhere (the Mac) Mason installs them as before.
+
+Rust is the exception: toolchains come from rustup (installed by Nix, which patches downloaded toolchains to run on NixOS). Once per machine:
+
+```bash
+rustup default stable
+rustup component add rust-analyzer
+rustup toolchain install nightly --component rustfmt   # format-on-save uses `rustfmt +nightly`
+```
 
 ### Update the system
 
