@@ -11,7 +11,6 @@
     mouse = true;
     # tmux's own terminfo inside; foot's true colour is declared in tmux.conf
     terminal = "tmux-256color";
-    # sensible would set 0, but leaves home-manager's default of 10 alone
     escapeTime = 0;
 
     plugins = with pkgs.tmuxPlugins; [
