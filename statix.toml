@@ -1,4 +1,0 @@
-# statix config, used by `statix check` (flake check and the Claude lint hook).
-# repeated_keys is off: flat dotted options (`boot.a = ...; boot.b = ...;`) are the
-# usual NixOS style and read better than nesting everything under one key.
-disabled = [ "repeated_keys" ]
