@@ -1,5 +1,9 @@
 { lib, user, ... }:
 {
+  imports = [
+    ./keyd.nix
+  ];
+
   nix = {
     settings.experimental-features = [
       "nix-command"

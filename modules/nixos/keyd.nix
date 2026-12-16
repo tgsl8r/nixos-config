@@ -1,5 +1,4 @@
-# Key remapping below the compositor (works in the TTY, GDM, GNOME and sway alike).
-# Tap/hold and chord remaps aren't possible with xkb, so they can't live in sway config.
+# Key remapping below the compositor
 _: {
   services.keyd = {
     enable = true;
