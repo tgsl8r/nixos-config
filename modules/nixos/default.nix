@@ -3,6 +3,7 @@
   imports = [
     ./fonts.nix
     ./keyd.nix
+    ./sway.nix
   ];
 
   nix = {
