@@ -1,0 +1,26 @@
+#
+# Input configuration
+#
+    # Get the names of inputs by running: swaymsg -t get_inputs
+    input type:touchpad {
+        events disabled
+    }
+
+    input type:keyboard {
+        xkb_layout us,gb
+        # xkb_variant ,colemak
+        xkb_options altwin:prtsc_rwin,altwin:menu_win,compose:ins
+
+        repeat_delay 250
+        repeat_rate 60
+    }
+
+#
+# Seat configuration
+#
+    seat * {
+        hide_cursor when-typing enable
+        # Also sets XCURSOR_THEME/XCURSOR_SIZE for apps started by sway.
+        # GTK reads gsettings instead (set by ~/.dotfiles/scripts/desktop.sh).
+        xcursor_theme Adwaita 24
+    }

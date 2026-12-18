@@ -1,0 +1,43 @@
+#
+#   ██████  █     █░ ▄▄▄     ▓██   ██▓
+# ▒██    ▒ ▓█░ █ ░█░▒████▄    ▒██  ██▒
+# ░ ▓██▄   ▒█░ █ ░█ ▒██  ▀█▄   ▒██ ██░
+#   ▒   ██▒░█░ █ ░█ ░██▄▄▄▄██  ░ ▐██▓░
+# ▒██████▒▒░░██▒██▓  ▓█   ▓██▒ ░ ██▒▓░
+# ▒ ▒▓▒ ▒ ░░ ▓░▒ ▒   ▒▒   ▓▒█░  ██▒▒▒
+# ░ ░▒  ░ ░  ▒ ░ ░    ▒   ▒▒ ░▓██ ░▒░
+# ░  ░  ░    ░   ░    ░   ▒   ▒ ▒ ░░
+#       ░      ░          ░  ░░ ░
+#                             ░ ░
+#
+# Read `man 5 sway` for a complete reference.
+
+#
+# Settings
+#
+    # Native Wayland only; enable when a needed program has no Wayland version.
+    xwayland disable
+    default_orientation auto
+    gaps inner 28
+    gaps outer -8
+    default_border pixel 2
+    default_floating_border pixel 2
+    hide_edge_borders --i3 smart
+    workspace_auto_back_and_forth yes
+    title_align center
+    titlebar_padding 16 16
+    titlebar_border_thickness 0
+    mouse_warping container
+    focus_follows_mouse no
+    focus_wrapping no
+    swaynag_command -
+
+# Include config directory
+include $HOME/.config/sway/config.d/*
+
+# NixOS's nixos.conf: imports the environment into systemd/D-Bus, starts
+# sway-session.target (session services) and stops it when sway exits.
+include /etc/sway/config.d/*
+
+# Also import the XDG_* session variables before the services start.
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start sway-session.target

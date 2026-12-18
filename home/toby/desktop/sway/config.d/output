@@ -1,0 +1,17 @@
+#
+# Output configuration
+#
+    # Layouts per set of connected displays: kanshi (~/.config/kanshi/config)
+
+    # Lid closed: turn the built-in screen off (suspend on battery is logind's
+    # job, see /etc/systemd/logind.conf.d/60-lid.conf). --reload re-applies the
+    # current lid state on config reload; --locked works on the lock screen.
+    bindswitch --reload --locked lid:on output eDP-1 disable
+    bindswitch --reload --locked lid:off output eDP-1 enable
+
+#
+# Colours and background
+#
+    # Bamboo light/dark: ~/.config/sway/colors-{dark,light}, copied to the state
+    # file below by ~/.local/bin/theme, which also applies them live.
+    include ~/.local/state/theme/sway

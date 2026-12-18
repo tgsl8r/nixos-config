@@ -1,6 +1,8 @@
 { pkgs, ... }:
 {
   imports = [
+    ./desktop
+    ./dev.nix
     ./foot.nix
     ./git.nix
     ./nvim.nix

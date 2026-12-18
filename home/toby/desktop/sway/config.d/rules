@@ -1,0 +1,17 @@
+#
+# Rules
+#
+    # Rules for popup, dialog, etc. windows
+    # (window_role/window_type rules are X11-only; this sway is built without XWayland)
+    for_window [app_id = "python3"] floating enable
+
+    # Specific windows
+    for_window [app_id=imv] floating enable
+    for_window [app_id=mpv] inhibit_idle fullscreen, floating enable
+    # for_window [app_id=org.qutebrowser.qutebrowser] move --no-auto-back-and-forth window to workspace 1
+    # for_window [title=^Neomutt$] move --no-auto-back-and-forth window to workspace 2
+    # for_window [title=^Khal$] move --no-auto-back-and-forth window to workspace 2
+    # for_window [title=^Vit$] move --no-auto-back-and-forth window to workspace 2
+    # for_window [app_id=zathura] move --no-auto-back-and-forth window to workspace 4
+    # for_window [title=^WeeChat$] move --no-auto-back-and-forth window to workspace 6
+    # for_window [title=^Cmus$] move --no-auto-back-and-forth window to workspace 7
