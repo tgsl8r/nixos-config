@@ -96,5 +96,16 @@
     # service can't claim its bus names (net.hadess.PowerProfiles and
     # org.freedesktop.UPower.PowerProfiles).
     dbus.packages = [ config.services.tlp.pd.package ];
+
+    # Lid: suspend only on battery with no external display; otherwise sway just
+    # turns the built-in screen off (bindswitch in the sway config).
+    logind.settings.Login = {
+      HandleLidSwitch = "suspend";
+      HandleLidSwitchExternalPower = "ignore";
+      HandleLidSwitchDocked = "ignore";
+    };
   };
+
+  # Hibernate: resume from the LUKS swap (unlocked in the initrd, see default.nix)
+  boot.resumeDevice = "/dev/mapper/luks-8b30b94a-38dc-4b23-be00-391322a59fd4";
 }
