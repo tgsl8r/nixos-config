@@ -69,7 +69,4 @@ in
       gcc
     ];
   };
-
-  # Rust toolchains are managed by rustup
-  home.packages = [ pkgs.rustup ];
 }
