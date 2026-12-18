@@ -89,8 +89,11 @@ in
     ripgrep.enable = true;
   };
 
-  # Used by the functions in functions.zsh
   home.packages = with pkgs; [
+    # Completions for tools that don't ship their own
+    zsh-completions
+
+    # Used by the functions in functions.zsh
     bc # bcal
     _7zz # ex/mkex (7z, rar, iso)
     unzip # ex/mkex
