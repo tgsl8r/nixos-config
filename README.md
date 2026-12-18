@@ -20,7 +20,9 @@ nix-config/
 ├── modules/nixos/            # shared NixOS modules (applied to every host)
 ├── home/<user>/
 │   ├── default.nix           # home-manager entry point: imports one module per topic
-│   └── <topic>.nix           # e.g. git.nix; raw config files sit next to their module
+│   ├── <topic>.nix | <topic>/ # e.g. git.nix, shell/; raw config files sit next to their module
+│   └── desktop/              # sway session, services, apps, helper scripts
+├── docs/usage.md             # keybindings, helper commands, services, logs
 ├── PLAN.md                   # dotfiles migration plan (temporary)
 ├── CLAUDE.md                 # instructions for Claude Code
 └── .claude/                  # Claude Code settings + hooks
@@ -95,26 +97,11 @@ Find options with:
 
 The neovim config is **not** managed by this repo. It lives in its own repo (shared with machines that don't run Nix) and is cloned by hand. home-manager provides neovim and the tools it uses (language servers, formatters, debug adapters, tree-sitter), and leaves `~/.config/nvim` alone.
 
-The config must be a writable checkout. `vim.pack` writes `nvim-pack-lock.json` into the config directory, which a read-only `/nix/store` link would break.
-
-On a new machine, after the first switch:
-
-```bash
-git clone https://github.com/tgsl8r/nvim.git ~/.config/nvim   # or git@github.com:tgsl8r/nvim.git once an SSH key is set up
-nvim   # the first start installs the plugins pinned in nvim-pack-lock.json
-```
+The config must be a writable checkout. `vim.pack` writes `nvim-pack-lock.json` into the config directory, which a read-only `/nix/store` link would break. Cloning it is part of [New machine setup](#new-machine-setup).
 
 To update plugins, run `:lua vim.pack.update()` in neovim, then commit the lockfile in the nvim repo.
 
-The nvim wrapper sets `NVIM_NO_MASON=1`, so the config uses the Nix-provided tools on its PATH instead of Mason. Elsewhere (the Mac) Mason installs them as before.
-
-Rust is the exception: toolchains come from rustup (installed by Nix, which patches downloaded toolchains to run on NixOS). Once per machine:
-
-```bash
-rustup default stable
-rustup component add rust-analyzer
-rustup toolchain install nightly --component rustfmt   # format-on-save uses `rustfmt +nightly`
-```
+The nvim wrapper sets `NVIM_NO_MASON=1`, so the config uses the Nix-provided tools on its PATH instead of Mason. Elsewhere (the Mac) Mason installs them as before. Rust is the exception: rust-analyzer and nightly rustfmt come from rustup (installed by Nix, which patches downloaded toolchains to run on NixOS).
 
 ### Update the system
 
@@ -142,6 +129,75 @@ Rolling back the system doesn't revert the repo. Fix the repo too, or the next r
 2. Bump the branches in `flake.nix` (`nixos-YY.MM` and `release-YY.MM`), then run `nix flake update`.
 3. Build, diff, switch. Use `nh os boot` if the kernel or desktop changed a lot.
 4. **Do not** change `system.stateVersion` or `home.stateVersion`. They record what release your data was created with, not what you're running.
+
+## New machine setup
+
+Everything the flake can't do: cloning, keys and secrets, and per-user tool state. Secrets never go in this repo; copy them from the old machine or a backup.
+
+### 1. Install and first switch
+
+1. Install NixOS (the graphical installer is fine) and set the user's password.
+2. Get the config (HTTPS, as there's no SSH key yet). `nh` expects it at `~/nix-config`:
+   ```bash
+   nix-shell -p git --run 'git clone https://github.com/tgsl8r/nixos-config.git ~/nix-config'
+   ```
+   For a new host, add it (see [Adding a new host](#adding-a-new-host-later)). When reinstalling an existing host, copy the installer's new `/etc/nixos/hardware-configuration.nix` over `hosts/<host>/hardware-configuration.nix` (the disk UUIDs change), and update the LUKS device names in `hosts/<host>/default.nix` and `power.nix` (`boot.resumeDevice`). Then `git add` the changes.
+3. First switch (no `nh` yet; the installer's config may not have flakes enabled):
+   ```bash
+   cd ~/nix-config
+   sudo nixos-rebuild switch --flake .#<host> --option experimental-features 'nix-command flakes'
+   ```
+4. Reboot. That picks up zsh as the login shell, the new initrd (hibernate resume) and the login screen.
+
+### 2. Keys and secrets
+
+**SSH (GitHub).** `home/toby/ssh.nix` points `github.com` at `~/.ssh/tgs-gh`. Copy the key pair from the old machine, or make a new one and add the `.pub` to GitHub:
+```bash
+install -d -m 700 ~/.ssh
+cp /path/to/tgs-gh /path/to/tgs-gh.pub ~/.ssh/ && chmod 600 ~/.ssh/tgs-gh
+# or: ssh-keygen -t ed25519 -f ~/.ssh/tgs-gh
+ssh -T git@github.com
+git -C ~/nix-config remote set-url origin git@github.com:tgsl8r/nixos-config.git
+```
+The SSH agent is GNOME keyring's for now (it goes with GNOME in PLAN.md 5b).
+
+**GPG.** home-manager sets `GNUPGHOME=~/.local/share/gnupg` and runs gpg-agent with pinentry-qt. On the old machine export the keys and trust, then import them here:
+```bash
+# old machine
+gpg --export-secret-keys --armor > secret-keys.asc
+gpg --export-ownertrust > ownertrust.txt
+# new machine (new shell, so GNUPGHOME is set)
+gpg --import secret-keys.asc
+gpg --import-ownertrust ownertrust.txt
+shred -u secret-keys.asc
+```
+
+**pass.** The store lives in `~/.local/share/password-store` (`PASSWORD_STORE_DIR`, set by home-manager). Arch's default was `~/.password-store`, so copy from there or clone the store's git remote:
+```bash
+git clone <store-remote> ~/.local/share/password-store   # or copy the old ~/.password-store
+pass                                                     # should list entries; decrypting needs the GPG key
+```
+qutebrowser's `,pp` uses this store.
+
+### 3. Editor and toolchains
+
+```bash
+# neovim config (its own repo, shared with the Mac)
+git clone git@github.com:tgsl8r/nvim.git ~/.config/nvim   # https://github.com/tgsl8r/nvim.git works without the SSH key
+nvim   # first start installs the plugins pinned in nvim-pack-lock.json and compiles treesitter parsers
+
+# Rust (rustup is installed by Nix; toolchains are per-user state)
+rustup default stable
+rustup component add rust-analyzer
+rustup toolchain install nightly --component rustfmt   # nvim format-on-save uses `rustfmt +nightly`
+```
+
+### 4. Check the machine
+
+- Desktop: log in to sway and go through [docs/usage.md](docs/usage.md) (menus, theme toggle, lock, idle, kanshi).
+- Power (malevich): `sudo tlp-stat -p -b` shows no warnings, charge thresholds 75/80, driver `amd-pstate-epp`; `tlpctl list` works.
+- Hibernate: `systemctl hibernate`, then check it resumes into the session.
+- Firefox tabs from the old machine, if wanted: `ff-backup backup` there, `ff-backup restore` here.
 
 ## Using Claude Code here
 
