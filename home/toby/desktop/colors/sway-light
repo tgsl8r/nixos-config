@@ -1,0 +1,8 @@
+# Bamboo light. Used by ~/.local/bin/theme: included by the sway config at
+# startup and sent with swaymsg on a theme switch, so one command per line.
+# class                 border  bg      text    indicator child_border
+client.focused          #a77b00 #e4e4cc #3a4238 #a77b00   #a77b00
+client.focused_inactive #a1a7a0 #eaead0 #3a4238 #a1a7a0   #a1a7a0
+client.unfocused        #eaead0 #eaead0 #838781 #eaead0   #eaead0
+client.urgent           #c72a3c #c72a3c #fafae0 #c72a3c   #c72a3c
+output * bg #c7c7af solid_color

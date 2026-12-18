@@ -1,0 +1,14 @@
+#!/bin/sh
+# qutebrowser userscript: pick a file in the download directory with fuzzel
+# (newest first) and open it with xdg-open. Bound to ,d in config.py.
+dir=${QUTE_DOWNLOAD_DIR:-$HOME/Downloads}
+
+msg() { [ -n "$QUTE_FIFO" ] && echo "message-$1 '$2'" >>"$QUTE_FIFO"; }
+
+[ -d "$dir" ] || { msg error "Download directory $dir does not exist"; exit 1; }
+files=$(cd "$dir" && ls -t)
+[ -n "$files" ] || { msg info "No downloads in $dir"; exit 0; }
+
+file=$(printf '%s\n' "$files" | fuzzel --dmenu --prompt "open: ") || exit 0
+[ -n "$file" ] || exit 0
+setsid -f xdg-open "$dir/$file" >/dev/null 2>&1

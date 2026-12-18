@@ -1,0 +1,7 @@
+# Bamboo vulgaris (dark). Used by ~/.local/bin/theme. Global options only.
+background-color=#383b35
+text-color=#f1e9d2
+border-color=#e75a7c
+progress-color=over #5b5e5a
+# App name in fuzzel's prompt colour, summary in its selection colour
+format=<span color="#70c2be">%a</span> <b><span color="#dbb651">%s</span></b>\n%b

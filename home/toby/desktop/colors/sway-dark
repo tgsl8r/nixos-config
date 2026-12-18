@@ -1,0 +1,8 @@
+# Bamboo vulgaris (dark). Used by ~/.local/bin/theme: included by the sway config
+# at startup and sent with swaymsg on a theme switch, so one command per line.
+# class                 border  bg      text    indicator child_border
+client.focused          #dbb651 #383b35 #f1e9d2 #dbb651   #dbb651
+client.focused_inactive #5b5e5a #2f312c #f1e9d2 #5b5e5a   #5b5e5a
+client.unfocused        #2f312c #2f312c #838781 #2f312c   #2f312c
+client.urgent           #e75a7c #e75a7c #252623 #e75a7c   #e75a7c
+output * bg #1c1e1b solid_color

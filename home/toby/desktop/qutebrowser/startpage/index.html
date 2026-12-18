@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Placeholder start page (url.start_pages / url.default_page in config.py). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Start</title>
+<style>
+  /* Bamboo; follows colors.webpage.preferred_color_scheme (set by theme.py) */
+  :root { --bg: #252623; --fg: #f1e9d2; --link: #70c2be; --muted: #838781; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #fafae0; --fg: #3a4238; --link: #188a9e; --muted: #838781; }
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: monospace; font-size: 14pt;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ul { list-style: none; padding: 0; }
+  li::before { content: "> "; color: var(--muted); }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <ul>
+    <li><a href="https://github.com/tgsl8r">github.com/tgsl8r</a></li>
+  </ul>
+</body>
+</html>

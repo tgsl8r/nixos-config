@@ -1,0 +1,7 @@
+# Bamboo light. Used by ~/.local/bin/theme. Global options only.
+background-color=#e4e4cc
+text-color=#3a4238
+border-color=#c72a3c
+progress-color=over #a1a7a0
+# App name in fuzzel's prompt colour, summary in its selection colour
+format=<span color="#188a9e">%a</span> <b><span color="#a77b00">%s</span></b>\n%b
