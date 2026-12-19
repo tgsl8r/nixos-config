@@ -1,0 +1,13 @@
+# zsh inside a distrobox (host zsh config lives in the Nix store)
+path=(~/.local/bin ~/.cargo/bin ~/go/bin /usr/local/bin /usr/bin)
+export EDITOR=nvim
+
+# distrobox enters via /run/host when outside the box home; use the real path
+[[ $PWD == /run/host/home/* ]] && cd "${PWD#/run/host}"
+
+HISTFILE=~/.zsh_history HISTSIZE=10000 SAVEHIST=10000
+setopt share_history hist_ignore_dups
+bindkey -v
+autoload -Uz compinit && compinit
+
+PROMPT="%F{magenta}[$CONTAINER_ID]%f %F{blue}%~%f %# "
