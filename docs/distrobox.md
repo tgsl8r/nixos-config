@@ -30,7 +30,7 @@ cargo build                         # or make, uv sync, npm install, ...
 - One-off command from the host: `distrobox enter dev -- cargo test`.
 - Edit with nvim **inside** the box, so LSPs see the box's compilers and headers. Host nvim doesn't (e.g. clangd can't find `/usr/include`).
 - Host commands from inside: `distrobox-host-exec <cmd>` (e.g. `nix`, `notify-send`). Don't run `nix` in the box itself.
-- `docker`/`podman` on the host work for a project's own Dockerfiles. Compose isn't set up.
+- A project's own Dockerfiles and compose files run on the host, not in the box: `docker build`, `docker compose up` (podman underneath, via podman-compose). Scripts calling the old `docker-compose` command need `docker compose` or `podman-compose` instead.
 
 ## A box per project
 
