@@ -1,10 +1,10 @@
 #### Options ###
-power_off=" Shutdown"
-reboot="󰜉 Reboot"
-lock_screen=" Lock Screen"
-suspend=" Suspend"
-hibernate="󰒲 Hibernate"
-log_out="󰍃 Log Out"
+power_off=$'\U000F0425 Shutdown'
+reboot=$'\U000F0709 Reboot'
+lock_screen=$'\U000F033E Lock Screen'
+suspend=$'\U000F0904 Suspend'
+hibernate=$'\U000F04B2 Hibernate'
+log_out=$'\U000F0343 Log Out'
 if [ "$(idle-inhibit status)" = on ]; then
     idle_inhibit="󰅶 Idle Inhibit: on"
 else
