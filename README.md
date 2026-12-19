@@ -159,7 +159,7 @@ cp /path/to/tgs-gh /path/to/tgs-gh.pub ~/.ssh/ && chmod 600 ~/.ssh/tgs-gh
 ssh -T git@github.com
 git -C ~/nix-config remote set-url origin git@github.com:tgsl8r/nixos-config.git
 ```
-The SSH agent is GNOME keyring's for now (it goes with GNOME in PLAN.md 5b).
+No SSH agent runs: the key has no passphrase, so ssh reads it directly. If it gets one, enable home-manager's `services.ssh-agent`.
 
 **GPG.** home-manager sets `GNUPGHOME=~/.local/share/gnupg` and runs gpg-agent with pinentry-qt. On the old machine export the keys and trust, then import them here:
 ```bash
