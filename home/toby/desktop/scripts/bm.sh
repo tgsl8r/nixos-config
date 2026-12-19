@@ -170,12 +170,28 @@ cmd_menu() {
 	fi
 }
 
+# Lines "tag<TAB>count", most used first
+tag_counts() {
+	json | jq -r '[.[].tags | split(",")[] | select(. != "")] | group_by(.) | sort_by(-length) | .[] | "\(.[0])\t\(length)"'
+}
+
+# Header for the tag picker: bookmarks matching all selected tags
+count_tags() {
+	if [ "${FZF_SELECT_COUNT:-0}" = 0 ]; then
+		echo "tab: select tags · enter: browse"
+	else
+		echo "$# tag(s): $(list tag "$@" | wc -l) bookmarks"
+	fi
+}
+
 cmd_tag() {
-	local tags=("$@")
+	local tags=("$@") self
+	self=$(command -v "$0" || echo "$0")
 	if [ ${#tags[@]} = 0 ]; then
-		mapfile -t tags < <(json |
-			jq -r '[.[].tags | split(",")[] | select(. != "")] | group_by(.) | sort_by(-length) | .[] | "\(length)\t\(.[0])"' |
-			fzf --multi --delimiter '\t' --with-nth 2,1 --prompt "tags (all must match): " | cut -f2)
+		mapfile -t tags < <(tag_counts |
+			awk -F'\t' '{ printf "%s\t%-30s %5d\n", $1, $1, $2 }' |
+			fzf --multi --delimiter '\t' --with-nth 2 --prompt "tags: " \
+				--header "$(count_tags)" --bind "multi:transform-header($self _count {+1})" | cut -f1)
 		[ ${#tags[@]} -gt 0 ] || return 0
 	fi
 	pick tag "${tags[@]}" | open_urls
@@ -207,7 +223,7 @@ rm)
 	;;
 menu) cmd_menu "$@" ;;
 tags)
-	json | jq -r '[.[].tags | split(",")[] | select(. != "")] | group_by(.) | sort_by(-length) | .[] | "\(length)\t\(.[0])"'
+	tag_counts | awk -F'\t' '{ printf "%-30s %5d\n", $1, $2 }'
 	;;
 stats)
 	json | jq -r --arg types "${TYPES[*]}" '
@@ -221,6 +237,7 @@ backup) cmd_backup ;;
 # Internal, for fzf bindings
 _list) list "$@" ;;
 _rm) rm_idx "$@" ;;
+_count) count_tags "$@" ;;
 _done) [ $# -gt 0 ] && buku --nostdin --tacit -u "$@" --tag - to-read >/dev/null ;;
 help | -h | --help) usage ;;
 *) usage; exit 1 ;;
