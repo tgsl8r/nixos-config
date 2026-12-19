@@ -29,6 +29,7 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+Escape`       | System: power, sleep, log out, lock, idle inhibit, power profile, full charge      |
 | `Super+N`            | Wi-Fi (impala, floating terminal)                                                  |
 | `Super+B`            | Bluetooth (bluetui, floating terminal)                                             |
+| `Super+M`            | Audio mixer (wiremix, floating terminal)                                           |
 | `Super+V`            | Clipboard history; the choice is copied back                                       |
 | `Super+S`            | Screenshot: screen/window/selection → copy/edit/save (`~/Pictures/screenshots`)    |
 | `Super+Space`        | System info notification: time, battery, volume, network, Bluetooth, workspaces    |

@@ -97,6 +97,8 @@ in
       enable = true;
       homedir = "${config.xdg.dataHome}/gnupg";
     };
+    # Audio mixer TUI (Super+M)
+    wiremix.enable = true;
   };
 
   services.gpg-agent = {
