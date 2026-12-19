@@ -13,8 +13,7 @@
     tlp = {
       enable = true;
 
-      # tlp-pd provides the power-profiles-daemon D-Bus API, so desktop power menus
-      # (GNOME now, a bar widget later) show and switch TLP profiles.
+      # tlp-pd provides the power-profiles-daemon D-Bus API
       pd.enable = true;
 
       settings = {
@@ -44,21 +43,21 @@
         CPU_BOOST_ON_SAV = 0;
 
         # --- Graphics (Radeon 880M) ---
+        RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
+        RADEON_DPM_PERF_LEVEL_ON_BAT = "auto";
+        RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
+
         # Adaptive backlight management on the internal panel: 0 = off ... 4 = strongest
         AMDGPU_ABM_LEVEL_ON_AC = 0;
         AMDGPU_ABM_LEVEL_ON_BAT = 1;
         AMDGPU_ABM_LEVEL_ON_SAV = 3;
-
-        RADEON_DPM_PERF_LEVEL_ON_AC = "auto";
-        RADEON_DPM_PERF_LEVEL_ON_BAT = "auto";
-        RADEON_DPM_PERF_LEVEL_ON_SAV = "low";
 
         # --- PCIe / runtime PM ---
         PCIE_ASPM_ON_AC = "default";
         PCIE_ASPM_ON_BAT = "default";
         PCIE_ASPM_ON_SAV = "powersupersave";
 
-        # RUNTIME_PM_DRIVER_DENYLIST: keep TLP's default (amdgpu mei_me nouveau nvidia xhci_hcd)
+        # RUNTIME_PM_DRIVER_DENYLIST = (amdgpu mei_me nouveau nvidia xhci_hcd)
         RUNTIME_PM_ON_AC = "on";
         RUNTIME_PM_ON_BAT = "auto";
 
@@ -89,7 +88,7 @@
       };
     };
 
-    # GNOME enables this by default; it can't run alongside TLP (tlp-pd replaces its API).
+    # can't run alongside TLP (tlp-pd replaces its API).
     power-profiles-daemon.enable = false;
 
     # The NixOS tlp module doesn't register tlp-pd's D-Bus policy, without which the
@@ -105,6 +104,9 @@
       HandleLidSwitchDocked = "ignore";
     };
   };
+
+  # Bluetooth adapter off at boot
+  hardware.bluetooth.powerOnBoot = false;
 
   # Hibernate: resume from the LUKS swap (unlocked in the initrd, see default.nix)
   boot.resumeDevice = "/dev/mapper/luks-8b30b94a-38dc-4b23-be00-391322a59fd4";
