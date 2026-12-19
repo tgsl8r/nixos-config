@@ -48,6 +48,24 @@
         user = "toby";
       };
 
+      # `nix flake init -t ~/nix-config#<name>`; see docs/templates.md
+      templates =
+        let
+          mk = name: description: {
+            path = ./templates/${name};
+            inherit description;
+            welcomeText = "${description}. Next: rename `hello`, `git init`, `direnv allow`. See docs/templates.md in nix-config.";
+          };
+        in
+        {
+          rust = mk "rust" "Rust (cargo)";
+          go = mk "go" "Go (modules)";
+          python = mk "python" "Python (uv)";
+          c = mk "c" "C (make)";
+          cpp = mk "cpp" "C++ (CMake + Ninja)";
+          vite-react = mk "vite-react" "TypeScript + React (Vite, npm)";
+        };
+
       formatter.${system} = pkgs.nixfmt-tree;
 
       # `nix flake check`

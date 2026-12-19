@@ -22,7 +22,10 @@ nix-config/
 │   ├── default.nix           # home-manager entry point: imports one module per topic
 │   ├── <topic>.nix | <topic>/ # e.g. git.nix, shell/; raw config files sit next to their module
 │   └── desktop/              # sway session, services, apps, helper scripts
+├── templates/<name>/         # project flake templates (`nix flake init -t`)
 ├── docs/usage.md             # keybindings, helper commands, services, logs
+├── docs/templates.md         # project templates: spin off, develop, maintain
+├── docs/distrobox.md         # existing projects in a distro container (escape hatch)
 ├── PLAN.md                   # dotfiles migration plan (temporary)
 ├── CLAUDE.md                 # instructions for Claude Code
 └── .claude/                  # Claude Code settings + hooks
