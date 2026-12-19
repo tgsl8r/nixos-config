@@ -30,7 +30,7 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+N`            | Wi-Fi (impala, floating terminal)                                                  |
 | `Super+B`            | Bluetooth (bluetui, floating terminal)                                             |
 | `Super+V`            | Clipboard history; the choice is copied back                                       |
-| `Super+S`            | Screenshot menu: edit/copy/save × region/screen. Saved to `~/Pictures/screenshots` |
+| `Super+S`            | Screenshot: screen/window/selection → copy/edit/save (`~/Pictures/screenshots`)    |
 | `Super+Space`        | System info notification: time, battery, volume, network, Bluetooth, workspaces    |
 | `` Super+` ``        | Bring back the last dismissed notification                                         |
 | ``Super+Shift+` ``   | Dismiss all notifications                                                          |
@@ -132,7 +132,7 @@ On `PATH` from the user profile.
 | `idle-inhibit`                                        | `toggle` (default), `on`, `off`, `status`                                                                                                                                   |
 | `lock`                                                | Lock now (extra arguments go to waylock, e.g. `-fork-on-lock`)                                                                                                              |
 | `dropdown`                                            | Toggle the drop-down terminal                                                                                                                                               |
-| `menusys`, `menuclip`, `menushot`                     | The menus above; `menushot copyshot` / `copyscreen` skip the menu                                                                                                           |
+| `menusys`, `menuclip`, `menushot`                     | The menus above; `menushot AREA [ACTION]` skips the menus, e.g. `menushot selection copy`                                                                                   |
 | `ff-backup`                                           | Back up / restore Firefox's open windows and tabs                                                                                                                           |
 | `mnt [DEV]`                                           | Mount a removable drive with udisks (no sudo; unlocks LUKS first) and cd into it. No argument: pick with fzf. Tab completes drives                                          |
 | `umnt [-e] [DEV\|DIR]`                               | Unmount a drive from `mnt` and lock it if LUKS; `-e` also powers it off for removal. No argument: pick with fzf. Tab completes mounted drives                               |

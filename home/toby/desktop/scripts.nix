@@ -57,6 +57,9 @@ let
         slurp
         swappy
         wl-clipboard
+        jq
+        libnotify
+        xdg-utils
       ];
     })
     (mk "notif" {

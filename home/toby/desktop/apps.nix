@@ -75,7 +75,14 @@ in
     mpv.enable = true;
     yt-dlp.enable = true;
     imv.enable = true;
-    swappy.enable = true;
+    swappy = {
+      enable = true;
+      # Its Save button writes next to menushot's saves
+      settings.Default = {
+        save_dir = "$HOME/Pictures/screenshots";
+        save_filename_format = "edit-%Y%m%d-%H%M%S.png";
+      };
+    };
 
     password-store = {
       enable = true;
