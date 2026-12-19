@@ -1,5 +1,5 @@
 # Desktop helper scripts. strict = false for scripts written without `set -euo pipefail`.
-# Programs from the system or the running session (swaymsg, nmcli, bluetoothctl, wpctl,
+# Programs from the system or the running session (swaymsg, bluetoothctl, wpctl,
 # systemctl, tlpctl) come from the inherited PATH.
 { lib, pkgs, ... }:
 let
@@ -43,21 +43,6 @@ let
         idle-inhibit
       ];
     })
-    (mk "menunm" {
-      deps = with pkgs; [
-        fuzzel
-        ripgrep
-        gawk
-        libnotify
-      ];
-    })
-    (mk "menubt" {
-      deps = with pkgs; [
-        fuzzel
-        ripgrep
-        libnotify
-      ];
-    })
     (mk "menuclip" {
       deps = with pkgs; [
         fuzzel
@@ -81,6 +66,8 @@ let
         libnotify
         jq
         gawk
+        iproute2
+        iw
       ];
     })
     (mk "tctl" {

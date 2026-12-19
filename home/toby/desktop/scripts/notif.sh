@@ -99,27 +99,27 @@ function info_audio {
 }
 
 function info_network {
-	command -v nmcli >/dev/null || return
-	local type name signal icon found=""
-	# Connected devices as TYPE:CONNECTION, e.g. "wifi:Home"
-	while IFS=: read -r type name; do
+	local dev link ssid dbm signal icon found=""
+	# Links with a default route, preferred (lowest metric) first
+	for dev in $(ip -j route show default | jq -r 'sort_by(.metric // 0) | .[].dev' | awk '!seen[$0]++'); do
 		found=1
-		name=$(esc "$name")
-		if [ "$type" = wifi ]; then
-			signal=$(nmcli -t -f IN-USE,SIGNAL device wifi list --rescan no 2>/dev/null |
-				awk -F: '$1 == "*" {print $2; exit}')
-			signal=${signal:-0}
-			if [ "$signal" -ge 75 ]; then icon=$ICON_WIFI_4
-			elif [ "$signal" -ge 50 ]; then icon=$ICON_WIFI_3
-			elif [ "$signal" -ge 25 ]; then icon=$ICON_WIFI_2
-			else icon=$ICON_WIFI_1
-			fi
-			echo "$icon  $(bar "$signal")  $name"
-		else
-			echo "$ICON_ETHERNET  $name"
+		if [ ! -d "/sys/class/net/$dev/wireless" ]; then
+			echo "$ICON_ETHERNET  wired ($(esc "$dev"))"
+			continue
 		fi
-	done < <(nmcli -t -f TYPE,STATE,CONNECTION device status |
-		awk -F: '$2 == "connected" && ($1 == "wifi" || $1 == "ethernet") {print $1 ":" $3}')
+		link=$(iw dev "$dev" link 2>/dev/null)
+		ssid=$(awk -F': ' '/^\s*SSID:/ {print $2; exit}' <<<"$link")
+		dbm=$(awk '/^\s*signal:/ {print $2; exit}' <<<"$link")
+		# dBm to %, as NetworkManager does: -100 dBm = 0%, -50 dBm = 100%
+		signal=$(( 2 * (${dbm:--100} + 100) ))
+		signal=$(( signal < 0 ? 0 : signal > 100 ? 100 : signal ))
+		if [ "$signal" -ge 75 ]; then icon=$ICON_WIFI_4
+		elif [ "$signal" -ge 50 ]; then icon=$ICON_WIFI_3
+		elif [ "$signal" -ge 25 ]; then icon=$ICON_WIFI_2
+		else icon=$ICON_WIFI_1
+		fi
+		echo "$icon  $(bar "$signal")  $(esc "${ssid:-$dev}")"
+	done
 	[ -n "$found" ] || echo "$ICON_NET_OFF  disconnected"
 }
 

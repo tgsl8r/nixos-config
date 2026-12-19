@@ -22,7 +22,10 @@
 
   networking = {
     hostName = "malevich";
-    networkmanager.enable = true;
+    # iwd joins Wi-Fi, networkd DHCPs both links (wired preferred)
+    networkmanager.enable = false;
+    useNetworkd = true;
+    wireless.iwd.enable = true;
   };
 
   time.timeZone = "Europe/London";
@@ -74,10 +77,8 @@
     isNormalUser = true;
     description = "toby";
     shell = pkgs.zsh;
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-    ];
+    # wheel: also iwd D-Bus access (impala)
+    extraGroups = [ "wheel" ];
   };
 
   programs.firefox.enable = true;

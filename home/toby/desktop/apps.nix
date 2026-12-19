@@ -104,6 +104,9 @@ in
     playerctl
     brightnessctl
     libnotify
+    # Wi-Fi and Bluetooth TUIs (Super+N, Super+B)
+    impala
+    bluetui
   ];
 
   xdg = {

@@ -13,6 +13,6 @@ _: {
   # waylock (the `lock` script) authenticates through PAM
   security.pam.services.waylock = { };
 
-  # menubt, notif
+  # bluetui, notif
   hardware.bluetooth.enable = true;
 }
