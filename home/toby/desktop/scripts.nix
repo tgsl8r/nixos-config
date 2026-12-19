@@ -89,6 +89,20 @@ let
       ];
     })
     power
+    (mk "bm" {
+      strict = true;
+      deps = with pkgs; [
+        buku
+        fzf
+        fuzzel
+        jq
+        gawk
+        sqlite
+        wl-clipboard
+        xdg-utils
+        util-linux
+      ];
+    })
     (mk "ff-backup" {
       strict = true;
       # awk programs in single quotes

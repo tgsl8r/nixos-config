@@ -102,6 +102,8 @@ Settings live only in `home/toby/desktop/qutebrowser/config.py`. `autoconfig.yml
 | `,pp` / `,pu` / `,pP` | Fill login / username only / password only from pass (pick with fuzzel) |
 | `,m` / `,M`           | Play the page / a hinted link in mpv                                    |
 | `,d`                  | Open a download (pick with fuzzel, open with xdg-open)                  |
+| `,b` / `,B`           | Open a buku bookmark here / in a new tab (`bm menu`)                     |
+| `,a`                  | Add the page to buku; pick tags in fuzzel (`bm add --menu`; Esc cancels) |
 | `,t`                  | Toggle the forced-colour stylesheet (`all-sites.css`)                   |
 | `gi`                  | Cycle through text inputs                                               |
 
@@ -135,6 +137,7 @@ On `PATH` from the user profile.
 | `dropdown`                                            | Toggle the drop-down terminal                                                                                                                                               |
 | `menusys`, `menuclip`, `menushot`                     | The menus above; `menushot AREA [ACTION]` skips the menus, e.g. `menushot selection copy`                                                                                   |
 | `ff-backup`                                           | Back up / restore Firefox's open windows and tabs                                                                                                                           |
+| `bm [CMD]`                                            | buku bookmarks: `find` (default; fzf, Enter opens), `tag`, `read` (to-read queue; `ctrl-r` marks read), `add [URL]`, `edit`, `rm`, `menu`, `tags`, `stats`, `backup`. `bm help` |
 | `mnt [DEV]`                                           | Mount a removable drive with udisks (no sudo; unlocks LUKS first) and cd into it. No argument: pick with fzf. Tab completes drives                                          |
 | `umnt [-e] [DEV\|DIR]`                               | Unmount a drive from `mnt` and lock it if LUKS; `-e` also powers it off for removal. No argument: pick with fzf. Tab completes mounted drives                               |
 | `y [DIR]`                                             | yazi file manager; cds to its directory on quit                                                                                                                             |

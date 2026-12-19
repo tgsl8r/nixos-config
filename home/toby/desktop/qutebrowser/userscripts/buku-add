@@ -1,26 +1,11 @@
 #!/bin/sh
-# qutebrowser userscript: add the current page to buku, asking for tags with
-# fuzzel (comma-separated, may be empty). Bound to ,a in config.py.
+# qutebrowser userscript: add the current page to buku (bm add, tags picked
+# in fuzzel). Bound to ,a in config.py.
+out=$(bm add --menu --title "$QUTE_TITLE" "$QUTE_URL")
+case $? in
+0 | 2) level=info ;;
+3) exit 0 ;;
+*) level=error ;;
+esac
 # One line, no single quotes: each FIFO line is one :command
-msg() { [ -n "$QUTE_FIFO" ] && printf "message-%s '%s'\n" "$1" "$(printf '%s' "$2" | tr "\n'" ' "')" >>"$QUTE_FIFO"; }
-
-json=$(buku --nostdin -p -j --np 2>/dev/null)
-printf '%s' "$json" | jq -e 'type == "array"' >/dev/null 2>&1 || json='[]'
-
-if printf '%s' "$json" | jq -e --arg u "$QUTE_URL" 'any(.[]; .uri == $u)' >/dev/null; then
-	msg info "Already in buku: $QUTE_URL"
-	exit 0
-fi
-
-# Show existing tags as a hint; Escape cancels
-known=$(printf '%s' "$json" | jq -r '[.[].tags | split(",")[] | select(. != "")] | unique | join(", ")')
-tags=$(fuzzel --dmenu --prompt-only "tags: " --mesg "${known:-no tags yet}" </dev/null) || exit 0
-
-title=$(printf '%s' "$QUTE_TITLE" | tr -s '\n\t' '  ')
-set -- --nostdin --offline --tacit -a "$QUTE_URL" --title "$title"
-[ -n "$tags" ] && set -- "$@" --tag "$tags"
-if buku "$@" >/dev/null 2>&1; then
-	msg info "Bookmarked: $title"
-else
-	msg error "buku failed to add $QUTE_URL"
-fi
+printf "message-%s '%s'\n" "$level" "$(printf '%s' "$out" | tr "\n'" ' "')" >>"$QUTE_FIFO"
