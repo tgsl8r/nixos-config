@@ -1,0 +1,18 @@
+#!/bin/sh
+# qutebrowser userscript: pick a buku bookmark with fuzzel and open it.
+# Arguments go to :open (e.g. -t). Bound to ,b and ,B in config.py.
+# One line, no single quotes: each FIFO line is one :command
+msg() { [ -n "$QUTE_FIFO" ] && printf "message-%s '%s'\n" "$1" "$(printf '%s' "$2" | tr "\n'" ' "')" >>"$QUTE_FIFO"; }
+
+# An empty database prints a notice, not JSON
+json=$(buku --nostdin -p -j --np 2>/dev/null)
+printf '%s' "$json" | jq -e 'type == "array" and length > 0' >/dev/null 2>&1 ||
+	{ msg info "No buku bookmarks"; exit 0; }
+
+idx=$(printf '%s' "$json" |
+	jq -r '.[] | [(.title | gsub("\\s+"; " ")), (if .tags == "" then empty else "[\(.tags)]" end), .uri] | join("  ")' |
+	fuzzel --dmenu --index --prompt "bookmark: ") || exit 0
+case $idx in '' | *[!0-9]*) exit 0 ;; esac
+
+url=$(printf '%s' "$json" | jq -r --argjson i "$idx" '.[$i].uri')
+echo "open $* $url" >>"$QUTE_FIFO"

@@ -116,6 +116,8 @@ in
     # Wi-Fi and Bluetooth TUIs (Super+N, Super+B)
     impala
     bluetui
+    # Bookmarks; qutebrowser userscripts buku-open/buku-add
+    buku
   ];
 
   xdg = {
@@ -126,6 +128,14 @@ in
       "qutebrowser/cycle-inputs.js".source = ./qutebrowser/cycle-inputs.js;
       "qutebrowser/userscripts/open-download" = {
         source = ./qutebrowser/userscripts/open-download;
+        executable = true;
+      };
+      "qutebrowser/userscripts/buku-open" = {
+        source = ./qutebrowser/userscripts/buku-open;
+        executable = true;
+      };
+      "qutebrowser/userscripts/buku-add" = {
+        source = ./qutebrowser/userscripts/buku-add;
         executable = true;
       };
     };

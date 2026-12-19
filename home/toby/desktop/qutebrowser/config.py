@@ -60,5 +60,10 @@ config.bind(",M", "hint links spawn mpv {hint-url}")
 # (~/.config/qutebrowser/userscripts/open-download)
 config.bind(",d", "spawn --userscript open-download")
 
+# buku bookmarks (userscripts/buku-open, buku-add)
+config.bind(",b", "spawn --userscript buku-open")
+config.bind(",B", "spawn --userscript buku-open -t")
+config.bind(",a", "spawn --userscript buku-add")
+
 # Cycle inputs
 config.bind("gi", "jseval -q -f ~/.config/qutebrowser/cycle-inputs.js")
