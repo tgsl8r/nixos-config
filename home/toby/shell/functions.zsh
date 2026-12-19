@@ -164,34 +164,64 @@ _ex() {
     esac
 }
 
-# mnt - Mount external disc
+# Removable drives as "device<TAB>label size fstype [mountpoint]", for mnt/umnt.
+# $1 = unmounted (hotplug, not mounted; LUKS only while locked) or mounted (udisks mounts)
+_mnt_devices() {
+    lsblk -J -p -o NAME,PATH,FSTYPE,LABEL,SIZE,MOUNTPOINT,HOTPLUG | jq -r --arg want "$1" '
+        def devs(hp): (. + {hp: (hp or .hotplug)}) as $d | $d, ($d.children[]? | devs($d.hp));
+        .blockdevices[] | devs(false)
+        | select(.fstype and .fstype != "swap")
+        | select(if $want == "mounted"
+            then (.mountpoint // "") | startswith("/run/media/")
+            else .hp and .mountpoint == null and (.fstype != "crypto_LUKS" or .children == null) end)
+        | "\(.path)\t\(.label // "-") \(.size) \(.fstype)\(if .mountpoint then " " + .mountpoint else "" end)"'
+}
+
+# mnt - Mount a removable drive with udisks (no sudo), unlocking LUKS first, then cd into it.
+# No argument: pick with fzf. Mounts under /run/media/$USER.
 mnt() {
-    local FILE="/mnt/external"
-    if [ ! -z $2 ]; then
-        FILE=$2
+    local dev=$1 mp
+    [[ -n $dev ]] || dev=$(_mnt_devices unmounted | fzf --height=~40% --prompt='mount> ' | cut -f1)
+    [[ -n $dev ]] || return 1
+    if [[ $(lsblk -dno FSTYPE "$dev") == crypto_LUKS ]]; then
+        udisksctl unlock -b "$dev" || return
+        dev=$(lsblk -lnpo PATH,TYPE "$dev" | awk '$2 == "crypt" {print $1; exit}')
     fi
-
-    if [ ! -z $1 ]; then
-        sudo mount "$1" "$FILE" -o rw
-        echo "Device in read/write mounted in $FILE"
-    fi
-
-    if [ $# = 0 ]; then
-        echo "You need to provide the device (/dev/sd*) - use lsblk"
-    fi
+    udisksctl mount -b "$dev" || return
+    mp=$(findmnt -nfo TARGET -S "$dev") && cd "$mp"
 }
 
-# umnt - Unmount specified or all external discs
+# umnt - Unmount a drive mounted by mnt (device or mountpoint) and lock it if LUKS.
+# -e also powers the drive off so it can be pulled. No argument: pick with fzf.
 umnt() {
-    local DIRECTORY="/mnt"
-    if [ ! -z $1 ]; then
-        DIRECTORY=$1
+    local eject target dev mp parent
+    [[ $1 == -e ]] && { eject=1; shift; }
+    target=$1
+    [[ -n $target ]] || target=$(_mnt_devices mounted | fzf --height=~40% --prompt='unmount> ' | cut -f1)
+    [[ -n $target ]] || return 1
+    read -r mp dev < <(findmnt -nfo TARGET,SOURCE -- "$target") || { echo "umnt: $target is not mounted" >&2; return 1; }
+    [[ $PWD == $mp || $PWD == $mp/* ]] && cd ~
+    udisksctl unmount -b "$dev" || return
+    if [[ $(lsblk -dno TYPE "$dev") == crypt ]]; then
+        parent=/dev/$(lsblk -dno PKNAME "$dev")
+        udisksctl lock -b "$parent" || return
+        dev=$parent
     fi
-    MOUNTED=$(grep $DIRECTORY /proc/mounts | cut -f2 -d" " | sort -r)
-    cd "/mnt"
-    sudo umount $MOUNTED
-    echo "$MOUNTED unmounted"
+    [[ -n $eject ]] && udisksctl power-off -b "$dev"
 }
+
+_mnt() {
+    local -a devs
+    devs=(${(f)"$(_mnt_devices unmounted | sed 's/:/\\:/g; s/\t/:/')"})
+    _describe -t devices 'removable drive' devs
+}
+_umnt() {
+    local -a devs
+    devs=(${(f)"$(_mnt_devices mounted | sed 's/:/\\:/g; s/\t/:/')"})
+    _arguments '-e[power the drive off after unmounting]' '1:mounted drive:{_describe -t devices "mounted drive" devs}'
+}
+compdef _mnt mnt
+compdef _umnt umnt
 
 # ports - View open ports with fzf
 ports() {

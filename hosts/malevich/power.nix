@@ -3,7 +3,7 @@
 #
 # TLP profiles (TLP 1.10 setting suffixes):
 #   performance  _AC   automatic on AC
-#   balanced     _BAT  manual only (tlpctl, or GNOME's power menu via tlp-pd)
+#   balanced     _BAT  manual only (tlpctl, or a power menu via tlp-pd)
 #   power-saver  _SAV  automatic on battery
 # Settings without a _SAV variant in TLP 1.10 (RUNTIME_PM, AHCI_RUNTIME_PM,
 # WIFI_PWR, SOUND_POWER_SAVE) use the _BAT value in power-saver.

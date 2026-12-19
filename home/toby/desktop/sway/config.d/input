@@ -20,7 +20,5 @@
 #
     seat * {
         hide_cursor when-typing enable
-        # Also sets XCURSOR_THEME/XCURSOR_SIZE for apps started by sway.
-        # GTK reads gsettings instead (set by ~/.dotfiles/scripts/desktop.sh).
         xcursor_theme Adwaita 24
     }

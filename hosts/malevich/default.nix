@@ -46,15 +46,8 @@
   };
 
   services = {
-    # GNOME desktop (to be replaced by sway, see PLAN.md)
-    displayManager.gdm.enable = true;
-    desktopManager.gnome.enable = true;
-
-    # Keymap in X11
-    xserver.xkb = {
-      layout = "us";
-      variant = "";
-    };
+    # Thunderbolt/USB4 device authorisation (dock): boltctl
+    hardware.bolt.enable = true;
 
     # CUPS printing
     printing.enable = true;

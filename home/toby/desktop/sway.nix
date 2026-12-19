@@ -17,7 +17,7 @@ in
   // colors "zathura" ""
   // colors "fuzzel" ".ini";
 
-  # Session services follow sway, not any graphical session (GNOME has one too)
+  # Session services follow sway-session.target
   wayland.systemd.target = "sway-session.target";
 
   # Keep in step with `seat * xcursor_theme` in sway/config.d/input

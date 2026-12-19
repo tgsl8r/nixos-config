@@ -87,10 +87,14 @@ in
 
     fd.enable = true;
     ripgrep.enable = true;
+
+    yazi = {
+      enable = true;
+      shellWrapperName = "y";
+    };
   };
 
   home.packages = with pkgs; [
-    # Completions for tools that don't ship their own
     zsh-completions
 
     # Used by the functions in functions.zsh

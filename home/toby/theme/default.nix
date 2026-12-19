@@ -1,4 +1,4 @@
-# Light/dark switching shared by foot, neovim, GNOME/GTK and (later) the sway desktop.
+# Light/dark switching shared by foot, neovim, GTK and the sway desktop.
 # The script keeps its state in ~/.local/state/theme; see theme.sh for details.
 { lib, pkgs, ... }:
 let

@@ -60,7 +60,7 @@ in
           };
         }
         {
-          # Desk ultrawide, matched by description (the DP-n connector changes with the dock)
+          # Desk ultrawide, matched by description
           output = {
             criteria = "AOC U34E2M *";
             mode = "3440x1440";
@@ -145,6 +145,9 @@ in
       enable = true;
       systemdTarget = "sway-session.target";
     };
+
+    # polkit password prompts
+    polkit-gnome.enable = true;
   };
 
   # `idle-inhibit on` swaps swayidle for this: no idle timeouts, still locks before sleep
