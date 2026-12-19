@@ -73,8 +73,8 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | Volume up/down/mute, mic mute           | `tctl audio up/down/mute/micmute` (also on the lock screen)            |
 | Brightness up/down                      | Screen brightness (`tctl brightness up/down`)                          |
 | `Shift` + brightness up/down            | Keyboard backlight (`tctl brightness keyup/keydown`)                   |
-| `XF86Tools`                             | Switch keyboard layout (us ↔ gb)                                       |
-| `XF86Launch1`                           | Toggle the touchpad (off by default)                                   |
+| `Super+\|` (wherever `\|` is)           | Switch keyboard layout (us ↔ gb)                                       |
+| `F11` (`XF86TouchpadOff`)               | Toggle the touchpad (off by default)                                   |
 | `Super+Ctrl+Alt+←/→/↑/↓` (or `H/L/K/J`) | Media: previous / next / play-pause / stop                             |
 | Lid closed                              | Built-in screen off. Suspends only on battery with no external display |
 

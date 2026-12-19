@@ -172,8 +172,8 @@
 #
 # XF86 keys
 #
-    bindsym --locked XF86Tools exec swaymsg input type:keyboard xkb_switch_layout next
-    bindsym --locked XF86Launch1 exec swaymsg input type:touchpad events toggle enabled disabled
+    bindsym --locked Mod4+bar exec swaymsg input type:keyboard xkb_switch_layout next
+    bindsym --locked XF86TouchpadOff exec swaymsg input type:touchpad events toggle enabled disabled
 
     # Audio and brightness
     bindsym --locked XF86AudioRaiseVolume exec tctl audio up
