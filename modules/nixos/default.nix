@@ -1,6 +1,7 @@
 { lib, user, ... }:
 {
   imports = [
+    ./containers.nix
     ./fonts.nix
     ./keyd.nix
     ./sway.nix

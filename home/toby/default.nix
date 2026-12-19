@@ -3,6 +3,7 @@
   imports = [
     ./desktop
     ./dev.nix
+    ./distrobox
     ./foot.nix
     ./git.nix
     ./nvim.nix
