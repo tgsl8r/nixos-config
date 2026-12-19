@@ -26,7 +26,7 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+W`            | Browser (qutebrowser)                                                              |
 | `Super+A`            | Launcher (fuzzel, desktop apps)                                                    |
 | `Super+Shift+A`      | Launcher over every executable in `$PATH`                                          |
-| `Super+Escape`       | System menu: shutdown, reboot, suspend, hibernate, log out, lock, idle inhibit     |
+| `Super+Escape`       | System: power, sleep, log out, lock, idle inhibit, power profile, full charge      |
 | `Super+N`            | Wi-Fi (impala, floating terminal)                                                  |
 | `Super+B`            | Bluetooth (bluetui, floating terminal)                                             |
 | `Super+V`            | Clipboard history; the choice is copied back                                       |

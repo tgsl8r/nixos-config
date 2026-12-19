@@ -24,6 +24,14 @@ let
 
   lock = mk "lock" { deps = [ pkgs.waylock ]; };
   idle-inhibit = mk "idle-inhibit" { deps = [ pkgs.libnotify ]; };
+  power = mk "power" {
+    strict = true;
+    exclude = [ "SC2012" ];
+    deps = with pkgs; [
+      gawk
+      powertop
+    ];
+  };
 
   scripts = [
     lock
@@ -35,12 +43,12 @@ let
       ];
     })
     (mk "menusys" {
-      # printf "$options" relies on \n escapes
-      exclude = [ "SC2059" ];
       deps = [
         pkgs.fuzzel
+        pkgs.libnotify
         lock
         idle-inhibit
+        power
       ];
     })
     (mk "menuclip" {
@@ -80,14 +88,7 @@ let
         gawk
       ];
     })
-    (mk "power" {
-      strict = true;
-      exclude = [ "SC2012" ];
-      deps = with pkgs; [
-        gawk
-        powertop
-      ];
-    })
+    power
     (mk "ff-backup" {
       strict = true;
       # awk programs in single quotes

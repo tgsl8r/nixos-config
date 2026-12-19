@@ -1,9 +1,8 @@
-
 #### Options ###
-power_off=" Shutdown"
+power_off=" Shutdown"
 reboot="󰜉 Reboot"
-lock_screen=" Lock Screen"
-suspend=" Suspend"
+lock_screen=" Lock Screen"
+suspend=" Suspend"
 hibernate="󰒲 Hibernate"
 log_out="󰍃 Log Out"
 if [ "$(idle-inhibit status)" = on ]; then
@@ -11,16 +10,48 @@ if [ "$(idle-inhibit status)" = on ]; then
 else
     idle_inhibit="󰾪 Idle Inhibit: off"
 fi
+full_charge=$'\U000F0085 Full Charge'
 
-# Options passed to fuzzel
-options="$power_off\n$reboot\n$suspend\n$hibernate\n$log_out\n$lock_screen\n$idle_inhibit"
-lines="$(echo "$options" | grep -oF '\n' | wc -l)"
-rofi_command="fuzzel -d -w 14 -l $((lines+1))"
-chosen="$(printf "$options" | $rofi_command )"
+# Current TLP profile; "auto" unless picked by hand (TLP's manual mode file)
+profile=$(tlpctl get 2>/dev/null || echo "?")
+if [ -e /run/tlp/manual_mode ]; then mode=manual; else mode=auto; fi
+power_profile=$'\U000F04C5'" Power Profile: $profile ($mode)"
+
+perf=$'\U000F04C5 Performance'
+bal=$'\U000F0F85 Balanced'
+save=$'\U000F0F86 Power Saver'
+auto=$'\U000F006A Auto (AC/battery)'
+
+# menu WIDTH OPTION...: fuzzel list sized to the options
+function menu {
+    local width=$1
+    shift
+    printf '%s\n' "$@" | fuzzel -d -w "$width" -l $#
+}
+
+function notify {
+    notify-send -a menusys "$@"
+}
+
+function profile_menu {
+    local chosen
+    chosen=$(menu 20 "$perf" "$bal" "$save" "$auto") || return
+    case $chosen in
+        "$perf") tlpctl set performance ;;
+        "$bal") tlpctl set balanced ;;
+        "$save") tlpctl set power-saver ;;
+        # sudo rule in hosts/malevich/power.nix
+        "$auto") power auto >/dev/null || { notify "Power profile" "auto failed (sudo rule?)"; return 1; } ;;
+        *) return 1 ;;
+    esac && notify "Power profile" "$(tlpctl get) ($([ "$chosen" = "$auto" ] && echo auto || echo manual))"
+}
+
+chosen=$(menu 28 "$power_off" "$reboot" "$suspend" "$hibernate" "$log_out" "$lock_screen" \
+    "$idle_inhibit" "$power_profile" "$full_charge")
 case $chosen in
     "$lock_screen")
-        lock 
-        ;;    
+        lock
+        ;;
     "$power_off")
         systemctl poweroff
         ;;
@@ -37,6 +68,17 @@ case $chosen in
         ;;
     "$idle_inhibit")
         idle-inhibit toggle
+        ;;
+    "$power_profile")
+        profile_menu
+        ;;
+    "$full_charge")
+        # sudo rule in hosts/malevich/power.nix
+        if power full >/dev/null 2>&1; then
+            notify "Full charge" "Charging to 100% once; the limits return on unplug"
+        else
+            notify "Full charge" "failed (sudo rule?)"
+        fi
         ;;
     "$log_out")
         #swaymsg exit

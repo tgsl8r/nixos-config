@@ -105,6 +105,23 @@
     };
   };
 
+  # `power auto` / `power full` from menusys, which has no terminal for a password
+  security.sudo.extraRules = [
+    {
+      users = [ "toby" ];
+      commands =
+        map
+          (command: {
+            inherit command;
+            options = [ "NOPASSWD" ];
+          })
+          [
+            "/run/current-system/sw/bin/tlp start"
+            "/run/current-system/sw/bin/tlp fullcharge BAT0"
+          ];
+    }
+  ];
+
   # Bluetooth adapter off at boot
   hardware.bluetooth.powerOnBoot = false;
 

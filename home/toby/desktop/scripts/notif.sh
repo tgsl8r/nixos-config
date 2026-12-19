@@ -13,6 +13,9 @@ ICON_BAT_FULL=$'\U000F0079'
 # battery_10 .. battery_90
 ICON_BAT_LEVELS=($'\U000F007A' $'\U000F007B' $'\U000F007C' $'\U000F007D' $'\U000F007E' $'\U000F007F' $'\U000F0080' $'\U000F0081' $'\U000F0082')
 ICON_PLUG=$'\U000F06A5'
+ICON_PERF=$'\U000F04C5'
+ICON_BAL=$'\U000F0F85'
+ICON_SAVE=$'\U000F0F86'
 ICON_VOL_HIGH=$'\U000F057E'
 ICON_VOL_MED=$'\U000F0580'
 ICON_VOL_LOW=$'\U000F057F'
@@ -73,6 +76,19 @@ function info_battery {
 	fi
 	[ "$(cat "$AC/online" 2>/dev/null)" = 1 ] && plug="  $ICON_PLUG"
 	echo "$icon  $(bar "$capacity")  ${status,,}$plug"
+}
+
+# TLP profile; "auto" unless picked by hand (TLP's manual mode file)
+function info_power {
+	local profile icon mode=auto
+	profile=$(tlpctl get 2>/dev/null) || return
+	case $profile in
+	performance) icon=$ICON_PERF ;;
+	balanced) icon=$ICON_BAL ;;
+	*) icon=$ICON_SAVE ;;
+	esac
+	[ -e /run/tlp/manual_mode ] && mode=manual
+	echo "$icon  $profile ($mode)"
 }
 
 function info_audio {
@@ -157,6 +173,7 @@ function info {
 	local body id
 	body=$(
 		info_battery
+		info_power
 		info_audio
 		info_network
 		info_bluetooth
