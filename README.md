@@ -85,6 +85,14 @@ Find options with:
 - `man configuration.nix` / `man home-configuration.nix`
 - https://search.nixos.org/options and https://home-manager-options.extranix.com
 - `nix repl` → `:lf .` → `nixosConfigurations.malevich.config.<tab>`
+  - home-manager options, e.g. finding `programs.git.lfs.enable`:
+    ```
+    nix repl
+    :lf .
+    hm = (nixosConfigurations.malevich.options.home-manager.users.type.getSubOptions [])
+    hm.programs.git.lfs.<tab>
+    hm.programs.git.lfs.enable.description
+    ```
 
 ### Manage dotfiles
 
