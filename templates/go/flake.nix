@@ -34,6 +34,7 @@
             packages = with pkgs; [
               gopls
               delve
+              golangci-lint
             ];
           };
         }
