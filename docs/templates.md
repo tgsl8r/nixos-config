@@ -5,7 +5,7 @@ Starter flakes in `templates/`, exposed as this flake's `templates` output. Back
 | Template | Stack | Inside the shell | `nix build` / `nix flake check` |
 | --- | --- | --- | --- |
 | `rust` | cargo, rustc, clippy, rustfmt, rust-analyzer | `cargo run`, `cargo test`, `cargo clippy` | binary; runs `cargo test` |
-| `go` | go, gopls, delve | `go run .`, `go test ./...` | binary; runs `go test` |
+| `go` | go, gopls, delve, golangci-lint | `go run .`, `go test ./...`, `golangci-lint run` | binary; runs `go test` |
 | `python` | python 3.14, uv | `uv sync`, `uv run hello`, `pytest` | none (see Python below) |
 | `c` | cc, make, bear | `make`, `make check`, `bear -- make` | binary; runs `make check` |
 | `cpp` | c++, cmake, ninja | `cmake -B build -G Ninja`, `cmake --build build`, `ctest --test-dir build` | binary; runs ctest |

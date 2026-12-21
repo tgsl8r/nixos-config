@@ -8,5 +8,17 @@
 
     # Rust
     rustup
+
+    # Python: global REPL/scripts; script deps via `uv run --with`
+    (python3.withPackages (ps: [ ps.ipython ]))
   ];
+
+  programs.uv = {
+    enable = true;
+    # Always use the Nix python above (or a dev shell's), never a downloaded one
+    settings = {
+      python-downloads = "never";
+      python-preference = "only-system";
+    };
+  };
 }

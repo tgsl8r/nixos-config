@@ -5,7 +5,7 @@ How per-project toolchains work on this setup ("the Nix way"), and what's still 
 ## What's in place
 
 - `programs.direnv` with nix-direnv (`home/toby/shell/default.nix`); `.direnv/` is in the global gitignore (`home/toby/git.nix`).
-- User-wide: `gcc`, `gnumake`, `rustup` (`home/toby/dev.nix`). Project-specific libraries and tools are meant to come from dev shells.
+- User-wide: `gcc`, `gnumake`, `rustup`, and `python3` (with IPython) + `uv` for scripts (`home/toby/dev.nix`). uv never downloads Pythons; script dependencies go inline (`uv run --with pkg`, `# /// script` blocks), PyPI-only CLIs via `uv tool install`. Project-specific libraries and tools are meant to come from dev shells.
 - nvim's own tools (LSPs, formatters) come *after* the user's PATH, so a project shell's pinned versions win when nvim is started inside the project.
 
 ## How it works
