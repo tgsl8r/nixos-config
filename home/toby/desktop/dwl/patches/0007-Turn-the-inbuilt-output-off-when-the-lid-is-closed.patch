@@ -1,0 +1,285 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Toby Slater <toby@tgs.onl>
+Date: Sat, 26 Dec 2026 20:10:10 +0000
+Subject: [PATCH 7/8] Turn the inbuilt output off when the lid is closed
+
+---
+ config.def.h |   2 +
+ dwl.c        | 132 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 131 insertions(+), 3 deletions(-)
+
+diff --git a/config.def.h b/config.def.h
+index 13c5322..1bc372b 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -8,6 +8,8 @@ static const int sloppyfocus               = 1;  /* focus follows mouse */
+ static const int bypass_surface_visibility = 0;  /* 1 means idle inhibitors will disable idle tracking even if it's surface isn't visible  */
+ static const unsigned int borderpx         = 1;  /* border pixel of windows */
+ static const unsigned int snap             = 32; /* snap pixel */
++/* turned off while the lid is closed, unless it is the only output */
++static const char *lid_output              = "eDP-1";
+ static const float rootcolor[]             = COLOR(0x222222ff);
+ static const float bordercolor[]           = COLOR(0x444444ff);
+ static const float focuscolor[]            = COLOR(0x005577ff);
+diff --git a/dwl.c b/dwl.c
+index 0940d24..e94eb2c 100644
+--- a/dwl.c
++++ b/dwl.c
+@@ -2,6 +2,7 @@
+  * See LICENSE file for copyright and license details.
+  */
+ #include <getopt.h>
++#include <glob.h>
+ #include <libinput.h>
+ #include <limits.h>
+ #include <linux/input-event-codes.h>
+@@ -59,6 +60,7 @@
+ #include <wlr/types/wlr_session_lock_v1.h>
+ #include <wlr/types/wlr_single_pixel_buffer_v1.h>
+ #include <wlr/types/wlr_subcompositor.h>
++#include <wlr/types/wlr_switch.h>
+ #include <wlr/types/wlr_viewporter.h>
+ #include <wlr/types/wlr_virtual_keyboard_v1.h>
+ #include <wlr/types/wlr_virtual_pointer_v1.h>
+@@ -183,6 +185,11 @@ typedef struct {
+ 	struct wl_listener destroy;
+ } KeyboardGroup;
+ 
++typedef struct {
++	struct wl_listener toggle;
++	struct wl_listener destroy;
++} Switch;
++
+ typedef struct {
+ 	/* Must keep this field first */
+ 	unsigned int type; /* LayerShell */
+@@ -297,6 +304,7 @@ static void createnotify(struct wl_listener *listener, void *data);
+ static void createpointer(struct wlr_pointer *pointer);
+ static void createpointerconstraint(struct wl_listener *listener, void *data);
+ static void createpopup(struct wl_listener *listener, void *data);
++static void createswitch(struct wlr_switch *sw);
+ static void cursorconstrain(struct wlr_pointer_constraint_v1 *constraint);
+ static void cursorframe(struct wl_listener *listener, void *data);
+ static void cursorwarptohint(void);
+@@ -309,6 +317,7 @@ static void destroylocksurface(struct wl_listener *listener, void *data);
+ static void destroynotify(struct wl_listener *listener, void *data);
+ static void destroypointerconstraint(struct wl_listener *listener, void *data);
+ static void destroysessionlock(struct wl_listener *listener, void *data);
++static void destroyswitch(struct wl_listener *listener, void *data);
+ static void destroykeyboardgroup(struct wl_listener *listener, void *data);
+ static Monitor *dirtomon(enum wlr_direction dir);
+ static void focusclient(Client *c, int lift);
+@@ -327,6 +336,9 @@ static void keypress(struct wl_listener *listener, void *data);
+ static void keypressmod(struct wl_listener *listener, void *data);
+ static int keyrepeat(void *data);
+ static void killclient(const Arg *arg);
++static Monitor *lidmon(void);
++static int lidoff(Monitor *lid);
++static void lidtoggle(struct wl_listener *listener, void *data);
+ static void locksession(struct wl_listener *listener, void *data);
+ static void mapnotify(struct wl_listener *listener, void *data);
+ static void maximizenotify(struct wl_listener *listener, void *data);
+@@ -375,6 +387,7 @@ static void toggleview(const Arg *arg);
+ static void unlocksession(struct wl_listener *listener, void *data);
+ static void unmaplayersurfacenotify(struct wl_listener *listener, void *data);
+ static void unmapnotify(struct wl_listener *listener, void *data);
++static void updatelid(void);
+ static void updatemons(struct wl_listener *listener, void *data);
+ static void updatetitle(struct wl_listener *listener, void *data);
+ static void urgent(struct wl_listener *listener, void *data);
+@@ -389,6 +402,8 @@ static void zoom(const Arg *arg);
+ /* variables */
+ static pid_t child_pid = -1;
+ static int locked;
++static int lidclosed;
++static int exiting;
+ static void *exclusive_focus;
+ static Client *focused_client;
+ static struct wl_display *dpy;
+@@ -842,6 +857,7 @@ checkidleinhibitor(struct wlr_surface *exclude)
+ void
+ cleanup(void)
+ {
++	exiting = 1;
+ 	cleanuplisteners();
+ #ifdef XWAYLAND
+ 	wlr_xwayland_destroy(xwayland);
+@@ -896,6 +912,7 @@ cleanupmon(struct wl_listener *listener, void *data)
+ 	closemon(m);
+ 	wlr_scene_node_destroy(&m->fullscreen_bg->node);
+ 	free(m);
++	updatelid();
+ }
+ 
+ void
+@@ -1289,6 +1306,7 @@ createmon(struct wl_listener *listener, void *data)
+ 		wlr_output_layout_add_auto(output_layout, wlr_output);
+ 	else
+ 		wlr_output_layout_add(output_layout, wlr_output, m->m.x, m->m.y);
++	updatelid();
+ }
+ 
+ void
+@@ -1374,6 +1392,29 @@ createpopup(struct wl_listener *listener, void *data)
+ 	LISTEN_STATIC(&popup->base->surface->events.commit, commitpopup);
+ }
+ 
++void
++createswitch(struct wlr_switch *sw)
++{
++	Switch *s = ecalloc(1, sizeof(*s));
++	glob_t g;
++	FILE *f;
++	char buf[64];
++
++	LISTEN(&sw->events.toggle, &s->toggle, lidtoggle);
++	LISTEN(&sw->base.events.destroy, &s->destroy, destroyswitch);
++
++	/* libinput only reports changes, so start from the ACPI lid state */
++	if (glob("/proc/acpi/button/lid/*/state", 0, NULL, &g) == 0) {
++		if ((f = fopen(g.gl_pathv[0], "r"))) {
++			if (fgets(buf, sizeof(buf), f))
++				lidclosed = strstr(buf, "closed") != NULL;
++			fclose(f);
++		}
++		globfree(&g);
++	}
++	updatelid();
++}
++
+ void
+ cursorconstrain(struct wlr_pointer_constraint_v1 *constraint)
+ {
+@@ -1552,6 +1593,15 @@ destroysessionlock(struct wl_listener *listener, void *data)
+ 	destroylock(lock, 0);
+ }
+ 
++void
++destroyswitch(struct wl_listener *listener, void *data)
++{
++	Switch *s = wl_container_of(listener, s, destroy);
++	wl_list_remove(&s->toggle.link);
++	wl_list_remove(&s->destroy.link);
++	free(s);
++}
++
+ void
+ destroykeyboardgroup(struct wl_listener *listener, void *data)
+ {
+@@ -1807,6 +1857,9 @@ inputdevice(struct wl_listener *listener, void *data)
+ 	case WLR_INPUT_DEVICE_POINTER:
+ 		createpointer(wlr_pointer_from_input_device(device));
+ 		break;
++	case WLR_INPUT_DEVICE_SWITCH:
++		createswitch(wlr_switch_from_input_device(device));
++		break;
+ 	default:
+ 		/* TODO handle other input device types */
+ 		break;
+@@ -1944,6 +1997,40 @@ killclient(const Arg *arg)
+ 		client_send_close(sel);
+ }
+ 
++Monitor *
++lidmon(void)
++{
++	Monitor *m;
++	wl_list_for_each(m, &mons, link)
++		if (!strcmp(m->wlr_output->name, lid_output))
++			return m;
++	return NULL;
++}
++
++int
++lidoff(Monitor *lid)
++{
++	/* Off while the lid is closed, unless it is the only output.
++	 * Outputs asleep (wlr-output-power-management) still count. */
++	Monitor *m;
++	if (!lidclosed)
++		return 0;
++	wl_list_for_each(m, &mons, link)
++		if (m != lid && (m->wlr_output->enabled || m->asleep))
++			return 1;
++	return 0;
++}
++
++void
++lidtoggle(struct wl_listener *listener, void *data)
++{
++	struct wlr_switch_toggle_event *event = data;
++	if (event->switch_type != WLR_SWITCH_TYPE_LID)
++		return;
++	lidclosed = event->switch_state == WLR_SWITCH_STATE_ON;
++	updatelid();
++}
++
+ void
+ locksession(struct wl_listener *listener, void *data)
+ {
+@@ -2310,9 +2397,20 @@ outputmgrapplyortest(struct wlr_output_configuration_v1 *config, int test)
+ 	struct wlr_output_configuration_head_v1 *config_head;
+ 	size_t states_len, i;
+ 	struct wlr_output_swapchain_manager swapchain_manager;
+-	struct wlr_backend_output_state *states =
+-		wlr_output_configuration_v1_build_state(config, &states_len);
+-	int ok = 0;
++	struct wlr_backend_output_state *states;
++	int ok = 0, others = 0;
++
++	if (lidclosed) {
++		wl_list_for_each(config_head, &config->heads, link)
++			if (config_head->state.enabled
++					&& strcmp(config_head->state.output->name, lid_output))
++				others = 1;
++		wl_list_for_each(config_head, &config->heads, link)
++			if (others && !strcmp(config_head->state.output->name, lid_output))
++				config_head->state.enabled = 0;
++	}
++
++	states = wlr_output_configuration_v1_build_state(config, &states_len);
+ 
+ 	if (!states) {
+ 		wlr_output_configuration_v1_send_failed(config);
+@@ -2461,6 +2559,12 @@ powermgrsetmode(struct wl_listener *listener, void *data)
+ 	if (!m)
+ 		return;
+ 
++	if (event->mode && m == lidmon() && lidoff(m)) {
++		m->asleep = 0;
++		updatemons(NULL, NULL);
++		return;
++	}
++
+ 	m->gamma_lut_changed = 1; /* Reapply gamma LUT when re-enabling the output */
+ 	wlr_output_state_set_enabled(&state, event->mode);
+ 	wlr_output_commit_state(m->wlr_output, &state);
+@@ -3260,6 +3364,28 @@ unmapnotify(struct wl_listener *listener, void *data)
+ 	motionnotify(0, NULL, 0, 0, 0, 0);
+ }
+ 
++void
++updatelid(void)
++{
++	Monitor *lid = lidmon();
++	struct wlr_output_state state;
++	int off;
++
++	if (exiting || !lid || lid->asleep)
++		return;
++	off = lidoff(lid);
++	if (lid->wlr_output->enabled == !off)
++		return;
++
++	wlr_output_state_init(&state);
++	wlr_output_state_set_enabled(&state, !off);
++	if (!off)
++		wlr_output_state_set_mode(&state, wlr_output_preferred_mode(lid->wlr_output));
++	wlr_output_commit_state(lid->wlr_output, &state);
++	wlr_output_state_finish(&state);
++	updatemons(NULL, NULL);
++}
++
+ void
+ updatemons(struct wl_listener *listener, void *data)
+ {

@@ -2,6 +2,7 @@
 {
   imports = [
     ./containers.nix
+    ./dwl.nix
     ./fonts.nix
     ./keyd.nix
     ./sway.nix
