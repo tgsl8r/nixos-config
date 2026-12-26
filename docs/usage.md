@@ -24,11 +24,11 @@ dwl has no containers, splits or titlebars. Each output tiles its windows in one
 - **Tile** (`[]=`): a *master* area on the left and a *stack* on the right. The master width is a fraction of the screen (`Super+H/L`); the master area holds one window by default (`Super+Shift+H/L` for fewer/more). New windows open as master and push the others down the stack.
 - **Monocle** (`[M]`, shown as the window count, e.g. `[3]`): every window full size, one at a time. `Super+J/K` steps through them.
 
-`Super+C` / `Super+X` pick tile / monocle; `Super+Tab` switches back to the previous one.
+`Super+C` / `Super+X` pick tile / monocle.
 
 Windows move through one list: `Super+J/K` focuses the next/previous, `Super+Shift+J/K` moves the window down/up, and `Super+I` swaps it with the master (or brings the next one up if it already is).
 
-**Tags instead of workspaces.** Each window has one or more tags (1–9, 0), and each output shows one or more tags at a time. `Super+N` views a tag; `Super+Ctrl+N` adds or removes tag N from the view, so two tags' windows tile together. `Super+Shift+N` moves the window to tag N; `Super+Ctrl+Shift+N` adds or removes tag N on the window, which then shows up under both. Each tag keeps its own layout and master settings. Pressing the tag you're on does nothing.
+**Tags instead of workspaces.** Each window has one or more tags (1–9, 0), and each output shows one or more tags at a time. `Super+N` views a tag; `Super+Ctrl+N` adds or removes tag N from the view, so two tags' windows tile together. `Super+Shift+N` moves the window to tag N; `Super+Ctrl+Shift+N` adds or removes tag N on the window, which then shows up under both. Each tag keeps its own layout and master settings. `Super+Tab` views every tag at once; `Super+N` goes back to one. Pressing the tag you're on does nothing.
 
 **Floating.** `Super+F`, or a rule in `config.h`: python3, imv and mpv windows float; the settings window floats at half the screen, centred. `Super` + drag moves or resizes any window.
 
@@ -45,6 +45,7 @@ Borders: 2 px, gold on the focused window, none when a window is alone on its ou
 | `Super+Return`       | Terminal (`footclient`)                                                            |
 | `Super+Shift+Return` | Terminal attached to the `main` tmux session                                       |
 | `Super+W`            | Browser (qutebrowser)                                                              |
+| `Super+E`            | File manager (yazi in foot)                                                        |
 | `Super+A`            | Launcher (fuzzel, desktop apps)                                                    |
 | `Super+Shift+A`      | Launcher over every executable in `$PATH`                                          |
 | `Super+Escape`       | System: power, sleep, log out, lock, idle inhibit, power profile, full charge      |
@@ -68,7 +69,6 @@ Borders: 2 px, gold on the focused window, none when a window is alone on its ou
 | `Super+Shift+H` / `Super+Shift+L` | One window fewer / more in the master area               |
 | `Super+C`                        | Tile layout                                               |
 | `Super+X`                        | Monocle layout                                            |
-| `Super+Tab`                      | Back to the previous layout (tile ↔ monocle)              |
 | `Super+F`                        | Toggle floating                                           |
 | `Super+Z`                        | Fullscreen                                                |
 | `Super` + left drag / right drag | Move / resize a window (a tiled one starts floating)      |
@@ -82,6 +82,8 @@ Borders: 2 px, gold on the focused window, none when a window is alone on its ou
 | `Super+Ctrl+1`…`Super+Ctrl+0`     | Add / remove a tag from the view               |
 | `Super+Shift+1`…`Super+Shift+0`   | Move window to tag                             |
 | `Super+Ctrl+Shift+1`…`0`          | Add / remove a tag on the window               |
+| `Super+Tab`                       | View all tags                                  |
+| `Super+Shift+Tab`                 | Put the window on all tags (it shows everywhere) |
 | `Super+]` / `Super+[`             | Focus the output to the right / left           |
 | `Super+Shift+]` / `Super+Shift+[` | Move window to the output to the right / left  |
 

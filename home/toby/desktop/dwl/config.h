@@ -37,7 +37,7 @@ static const Rule rules[] = {
 	{ "settings", NULL,  0,    1,          -1,      -1, -1, 0.5f,  0.5f },
 };
 
-/* layout(s): Super+Tab toggles between the first two */
+/* layout(s) */
 static const Layout layouts[] = {
 	/* symbol     arrange function */
 	{ "[]=",      tile },
@@ -131,6 +131,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_Return,      spawn,            {.v = termcmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,      spawn,            CMD("footclient", "tmux", "new-session", "-As", "main") },
 	{ MODKEY,                    XKB_KEY_w,           spawn,            CMD("qutebrowser") },
+	{ MODKEY,                    XKB_KEY_e,           spawn,            CMD("footclient", "yazi") },
 	{ MODKEY,                    XKB_KEY_a,           spawn,            CMD("fuzzel") },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_a,           spawn,            CMD("fuzzel", "--list-executables-in-path") },
 	{ MODKEY,                    XKB_KEY_Escape,      spawn,            CMD("menusys") },
@@ -179,7 +180,6 @@ static const Key keys[] = {
 	/* layouts */
 	{ MODKEY,                    XKB_KEY_c,           setlayout,        {.v = &layouts[0]} },
 	{ MODKEY,                    XKB_KEY_x,           setlayout,        {.v = &layouts[1]} },
-	{ MODKEY,                    XKB_KEY_Tab,         setlayout,        {0} },
 
 	/* outputs */
 	{ MODKEY,                    XKB_KEY_bracketleft,  focusmon,        {.i = WLR_DIRECTION_LEFT} },
@@ -187,7 +187,9 @@ static const Key keys[] = {
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_bracketleft,  tagmon,          {.i = WLR_DIRECTION_LEFT} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_bracketright, tagmon,          {.i = WLR_DIRECTION_RIGHT} },
 
-	/* tags */
+	/* tags; Tab: all of them */
+	{ MODKEY,                    XKB_KEY_Tab,         view,             {.ui = ~0} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Tab,         tag,              {.ui = ~0} },
 	TAGKEYS(                     XKB_KEY_1,           0),
 	TAGKEYS(                     XKB_KEY_2,           1),
 	TAGKEYS(                     XKB_KEY_3,           2),
