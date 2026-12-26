@@ -41,7 +41,8 @@ in
   environment.etc."xdg/dwl-session".text = lib.mkForce ''
     #!${pkgs.runtimeShell}
     export XDG_CURRENT_DESKTOP=dwl XDG_SESSION_TYPE=wayland
-    ${lib.getExe dwl} -s ${lib.getExe startup}
+    # dwl's and dwl-startup's errors to the journal (journalctl --user -t dwl) instead of the TTY
+    ${lib.getExe dwl} -s ${lib.getExe startup} 2> >(${pkgs.systemd}/bin/systemd-cat -t dwl -p err)
     # Stops dwl-session.target (BindsTo) and every service PartOf graphical-session.target
     ${pkgs.systemd}/bin/systemctl --user stop graphical-session.target
   '';
