@@ -99,7 +99,14 @@ in
     };
     # Settings menu tabs (Super+M)
     wiremix.enable = true;
-    btop.enable = true;
+    btop = {
+      enable = true;
+      # Terminal's 16 colours and background, so it follows foot's light/dark
+      settings = {
+        color_theme = "TTY";
+        theme_background = false;
+      };
+    };
   };
 
   services.gpg-agent = {
