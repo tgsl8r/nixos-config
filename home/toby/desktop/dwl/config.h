@@ -168,7 +168,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_k,           focusstack,       {.i = -1} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_j,           movestack,        {.i = +1} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_k,           movestack,        {.i = -1} },
-	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_i,           zoom,             {0} },
+	{ MODKEY,                    XKB_KEY_i,           zoom,             {0} },
 	{ MODKEY,                    XKB_KEY_h,           setmfact,         {.f = -0.05f} },
 	{ MODKEY,                    XKB_KEY_l,           setmfact,         {.f = +0.05f} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_h,           incnmaster,       {.i = -1} },
@@ -177,6 +177,7 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_z,           togglefullscreen, {0} },
 
 	/* layouts */
+	{ MODKEY,                    XKB_KEY_c,           setlayout,        {.v = &layouts[0]} },
 	{ MODKEY,                    XKB_KEY_x,           setlayout,        {.v = &layouts[1]} },
 	{ MODKEY,                    XKB_KEY_Tab,         setlayout,        {0} },
 
