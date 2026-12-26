@@ -35,12 +35,7 @@
 # Include config directory
 include $HOME/.config/sway/config.d/*
 
-# NixOS's nixos.conf: imports the environment into systemd/D-Bus, starts
-# sway-session.target (session services) and stops it when sway exits.
-include /etc/sway/config.d/*
-
-# Also import the XDG_* session variables before the services start.
-exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start sway-session.target
-
-# The session services hang off graphical-session.target, which stopping sway-session.target leaves running
+# Session services (graphical-session.target), instead of NixOS's /etc/sway/config.d/nixos.conf.
+# A logout can kill the session before the exit hook runs, so first clear what the last one left.
+exec "systemctl --user reset-failed; systemctl --user stop graphical-session.target; dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start sway-session.target"
 exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop graphical-session.target

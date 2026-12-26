@@ -3,8 +3,13 @@
 #
 # dwl prints, on stdin, 7 lines per output ("<output> title|appid|fullscreen|floating|
 # selmon|tags|layout ...") for every output on each change. The file holds the latest
-# full set. dwl blocks while this pipe is full, so never wait on anything before reading.
+# full set. dwl blocks while this pipe is full, so only brief steps before reading: the
+# stop waits for leftover units, which are already dead or exit at once; the start doesn't wait.
 
+# A logout can kill the session before its exit step runs: clear what the last one left
+# (failed units, a still-active graphical-session.target, which would make the start a no-op)
+systemctl --user reset-failed
+systemctl --user stop graphical-session.target
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
 systemctl --user start --no-block dwl-session.target
 
