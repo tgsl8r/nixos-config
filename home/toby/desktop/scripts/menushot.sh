@@ -1,11 +1,10 @@
-# menushot: screenshot menu. Pick the area (screen, window, selection), then copy, edit or save.
+# menushot: screenshot menu. Pick the area (screen, selection), then copy, edit or save.
 # `menushot AREA [ACTION]` skips the menus, e.g. `menushot selection copy`.
 
 dir=${XDG_PICTURES_DIR:-$HOME/Pictures}/screenshots
 
 # Nerd Font (Material Design) icons
 screen=$'\U000F0379 Screen'
-window=$'\U000F05AF Window'
 selection=$'\U000F0A6D Selection'
 copy=$'\U000F018F Copy'
 edit=$'\U000F03EB Edit'
@@ -27,9 +26,8 @@ shown=""
 
 if [ -z "$area" ]; then
 	shown=1
-	case $(menu "$screen" "$window" "$selection") in
+	case $(menu "$screen" "$selection") in
 	"$screen") area=screen ;;
-	"$window") area=window ;;
 	"$selection") area=selection ;;
 	*) exit 1 ;;
 	esac
@@ -47,25 +45,19 @@ fi
 
 case $area in
 screen)
-	# Focused output only, not every output side by side
-	output=$(swaymsg -t get_outputs -r | jq -r '.[] | select(.focused) | .name')
+	# Focused output only (dwl's status, see dwl-startup), else every output side by side
+	output=$(awk '$2 == "selmon" && $3 == 1 {print $1}' "${XDG_RUNTIME_DIR:-/run/user/$UID}/dwl/status" 2>/dev/null)
 	# Let the menu disappear before grabbing the screen
 	[ -n "$shown" ] && sleep 0.2
-	grim_args=(-o "$output")
-	;;
-window)
-	# Click a visible window
-	geometry=$(swaymsg -t get_tree -r |
-		jq -r '.. | objects | select(.pid? and .visible) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' |
-		slurp -r) || exit 1
-	grim_args=(-g "$geometry")
+	grim_args=()
+	if [ -n "$output" ]; then grim_args=(-o "$output"); fi
 	;;
 selection)
 	geometry=$(slurp -d) || exit 1
 	grim_args=(-g "$geometry")
 	;;
 *)
-	echo "Invalid area. Use: screen, window, selection" >&2
+	echo "Invalid area. Use: screen, selection" >&2
 	exit 1
 	;;
 esac

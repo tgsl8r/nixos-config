@@ -153,20 +153,33 @@ function info_bluetooth {
 }
 
 function info_workspaces {
-	[ -n "$SWAYSOCK" ] || return
-	# One line per output: filled square focused, faded filled visible elsewhere,
-	# outline otherwise, alert box urgent
-	swaymsg -t get_workspaces -r | jq -r \
-		--arg mon "$ICON_MONITOR" --arg ws "$ICON_WS" \
-		--arg focused "$ICON_WS_FOCUSED" --arg urgent "$ICON_WS_URGENT" '
-		group_by(.output)[]
-		| "\($mon)  \(.[0].output)  " + (map(
-			(if .urgent then $urgent
-			 elif .focused then $focused
-			 elif .visible then "<span alpha=\"50%\">\($focused)</span>"
-			 else $ws end)
-			+ " " + (.name | gsub("&"; "&amp;") | gsub("<"; "&lt;"))
-		) | join("  "))'
+	local status=${XDG_RUNTIME_DIR:-/run/user/$UID}/dwl/status
+	[ -f "$status" ] || return
+	# dwl's status (see dwl-startup): "<output> tags <occupied> <viewed> <focused client> <urgent>"
+	# bitmasks over tags 1-9, 0. One line per output, occupied or viewed tags only: filled
+	# square viewed on the focused output, faded filled viewed elsewhere, outline otherwise,
+	# alert box urgent
+	awk -v mon="$ICON_MONITOR" -v ws="$ICON_WS" \
+		-v focused="$ICON_WS_FOCUSED" -v urgent="$ICON_WS_URGENT" '
+		function bit(mask, t) { return int(mask / 2 ^ t) % 2 }
+		$2 == "selmon" { sel[$1] = $3 }
+		$2 == "tags" { occ[$1] = $3; view[$1] = $4; urg[$1] = $6; out[++n] = $1 }
+		END {
+			for (i = 1; i <= n; i++) {
+				o = out[i]
+				line = mon "  " o
+				for (t = 0; t < 10; t++) {
+					if (!bit(occ[o], t) && !bit(view[o], t))
+						continue
+					if (bit(urg[o], t)) icon = urgent
+					else if (!bit(view[o], t)) icon = ws
+					else if (sel[o] == 1) icon = focused
+					else icon = "<span alpha=\"50%\">" focused "</span>"
+					line = line "  " icon " " (t + 1) % 10
+				}
+				print line
+			}
+		}' "$status"
 }
 
 function info {

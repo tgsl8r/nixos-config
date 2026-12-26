@@ -1,13 +1,13 @@
 # settings: floating tmux session of system TUIs, on its own server (tmux -L settings)
-# so it stays out of `tmux ls`, attach and kill-server. Focuses it if already open;
-# closing the window destroys the session.
+# so it stays out of `tmux ls`, attach and kill-server. Closing the window destroys the
+# session. Super+M (dwl's spawnorfocus) focuses an open one; run directly, this does
+# nothing while one is open.
 
 APP_ID=settings
 SOCKET=settings
 
-if swaymsg -t get_tree | jq -e --arg id "$APP_ID" \
-	'any(.. | objects; .app_id? == $id)' >/dev/null; then
-	swaymsg "[app_id=\"$APP_ID\"] focus" >/dev/null
+# An attached client means the window is open
+if [ -n "$(tmux -L "$SOCKET" list-clients 2>/dev/null)" ]; then
 	exit
 fi
 
