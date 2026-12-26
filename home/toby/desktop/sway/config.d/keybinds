@@ -132,6 +132,9 @@
     # Switch the current container between different layout styles
     bindsym Mod4+Tab layout toggle split tabbed
 
+    # Whole workspace split/tabbed, like dwm's monocle (~/.local/bin/monocle)
+    bindsym Mod4+x exec monocle
+
     # Toggle the current focus between tiling and floating mode
     bindsym Mod4+f floating toggle
 

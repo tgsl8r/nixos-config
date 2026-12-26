@@ -47,6 +47,7 @@ let
         foot
       ];
     })
+    (mk "monocle" { deps = [ pkgs.jq ]; })
     (mk "settings" {
       deps = [
         pkgs.jq
