@@ -50,9 +50,8 @@
 
     # System
     bindsym Mod4+Escape exec menusys
-    bindsym Mod4+n exec footclient --app-id impala impala
-    bindsym Mod4+b exec footclient --app-id bluetui bluetui
-    bindsym Mod4+m exec footclient --app-id wiremix wiremix
+    # Settings TUIs in tmux tabs (~/.local/bin/settings)
+    bindsym Mod4+m exec settings
     bindsym Mod4+v exec menuclip
     bindsym Mod4+s exec menushot
 

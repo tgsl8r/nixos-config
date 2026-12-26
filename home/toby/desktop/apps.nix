@@ -97,8 +97,9 @@ in
       enable = true;
       homedir = "${config.xdg.dataHome}/gnupg";
     };
-    # Audio mixer TUI (Super+M)
+    # Settings menu tabs (Super+M)
     wiremix.enable = true;
+    btop.enable = true;
   };
 
   services.gpg-agent = {
@@ -113,9 +114,10 @@ in
     playerctl
     brightnessctl
     libnotify
-    # Wi-Fi and Bluetooth TUIs (Super+N, Super+B)
+    # Settings menu tabs (Super+M)
     impala
     bluetui
+    systemctl-tui
     # Bookmarks; qutebrowser userscripts buku-open/buku-add
     buku
   ];

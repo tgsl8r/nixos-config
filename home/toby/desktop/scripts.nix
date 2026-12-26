@@ -1,7 +1,12 @@
 # Desktop helper scripts. strict = false for scripts written without `set -euo pipefail`.
 # Programs from the system or the running session (swaymsg, bluetoothctl, wpctl,
 # systemctl, tlpctl) come from the inherited PATH.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   mk =
     name:
@@ -40,6 +45,18 @@ let
       deps = with pkgs; [
         jq
         foot
+      ];
+    })
+    (mk "settings" {
+      deps = [
+        pkgs.jq
+        pkgs.foot
+        config.programs.tmux.package
+        config.programs.btop.package
+        config.programs.wiremix.package
+        pkgs.systemctl-tui
+        pkgs.impala
+        pkgs.bluetui
       ];
     })
     (mk "menusys" {

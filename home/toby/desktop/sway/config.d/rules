@@ -8,7 +8,7 @@
     # Specific windows
     for_window [app_id=imv] floating enable
     for_window [app_id=mpv] inhibit_idle fullscreen, floating enable
-    for_window [app_id="^(impala|bluetui|wiremix)$"] floating enable, resize set 50ppt 50ppt, move position center
+    for_window [app_id=settings] floating enable, resize set 50ppt 50ppt, move position center
     # for_window [app_id=org.qutebrowser.qutebrowser] move --no-auto-back-and-forth window to workspace 1
     # for_window [title=^Neomutt$] move --no-auto-back-and-forth window to workspace 2
     # for_window [title=^Khal$] move --no-auto-back-and-forth window to workspace 2
