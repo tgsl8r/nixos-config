@@ -41,3 +41,6 @@ include /etc/sway/config.d/*
 
 # Also import the XDG_* session variables before the services start.
 exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start sway-session.target
+
+# The session services hang off graphical-session.target, which stopping sway-session.target leaves running
+exec swaymsg -t subscribe '["shutdown"]' && systemctl --user stop graphical-session.target

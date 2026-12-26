@@ -1,10 +1,10 @@
-# sway session services, bound to sway-session.target via wayland.systemd.target (sway.nix).
+# Session services, bound to graphical-session.target via wayland.systemd.target (sway.nix).
 { config, pkgs, ... }:
 let
   lock = "${config.home.profileDirectory}/bin/lock -fork-on-lock";
   state = "${config.xdg.stateHome}/theme";
   # swayidle runs commands with only bash on PATH
-  swaymsg = "${pkgs.sway}/bin/swaymsg";
+  wlopm = "${pkgs.wlopm}/bin/wlopm";
 in
 {
   services = {
@@ -122,8 +122,8 @@ in
         }
         {
           timeout = 330;
-          command = ''${swaymsg} "output * power off"'';
-          resumeCommand = ''${swaymsg} "output * power on"'';
+          command = ''${wlopm} --off "*"'';
+          resumeCommand = ''${wlopm} --on "*"'';
         }
         {
           timeout = 900;
@@ -154,8 +154,8 @@ in
   systemd.user.services.idle-inhibit = {
     Unit = {
       Description = "swayidle with idle timeouts off (idle-inhibit)";
-      PartOf = [ "sway-session.target" ];
-      After = [ "sway-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
       Conflicts = [ "swayidle.service" ];
     };
     Service = {

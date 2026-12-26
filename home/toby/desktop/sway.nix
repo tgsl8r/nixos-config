@@ -17,8 +17,8 @@ in
   // colors "zathura" ""
   // colors "fuzzel" ".ini";
 
-  # Session services follow sway-session.target
-  wayland.systemd.target = "sway-session.target";
+  # Session services run under sway and dwl: both session targets pull in graphical-session.target
+  wayland.systemd.target = "graphical-session.target";
 
   # Keep in step with `seat * xcursor_theme` in sway/config.d/input
   home.pointerCursor = {
