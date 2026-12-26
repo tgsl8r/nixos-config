@@ -24,6 +24,7 @@ nix-config/
 │   └── desktop/              # sway session, services, apps, helper scripts
 ├── templates/<name>/         # project flake templates (`nix flake init -t`)
 ├── docs/usage.md             # keybindings, helper commands, services, logs
+├── docs/dwl.md               # dwl config and patches: change, export, rebuild, rebase
 ├── docs/templates.md         # project templates: spin off, develop, maintain
 ├── docs/distrobox.md         # existing projects in a distro container (escape hatch)
 ├── PLAN.md                   # dotfiles migration plan (temporary)
@@ -125,6 +126,8 @@ git commit -am "flake: update inputs"
 ```
 
 If an update breaks something, roll back with `git checkout flake.lock` and rebuild, or use `--rollback` to undo the activation.
+
+If the update moves dwl to a new version, the build can fail in dwl's patch phase. Rebase the patch series first: [docs/dwl.md](docs/dwl.md#when-nixpkgs-updates-dwl).
 
 ### Roll back
 
