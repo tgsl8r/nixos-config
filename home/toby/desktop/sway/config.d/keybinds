@@ -135,6 +135,10 @@
     # Whole workspace split/tabbed, like dwm's monocle (~/.local/bin/monocle)
     bindsym Mod4+x exec monocle
 
+    # Open the next window beside / below this one (until focus moves; see docs/usage.md)
+    bindsym Mod4+b splith
+    bindsym Mod4+u splitv
+
     # Toggle the current focus between tiling and floating mode
     bindsym Mod4+f floating toggle
 

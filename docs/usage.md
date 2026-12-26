@@ -27,9 +27,7 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+A`            | Launcher (fuzzel, desktop apps)                                                    |
 | `Super+Shift+A`      | Launcher over every executable in `$PATH`                                          |
 | `Super+Escape`       | System: power, sleep, log out, lock, idle inhibit, power profile, full charge      |
-| `Super+N`            | Wi-Fi (impala, floating terminal)                                                  |
-| `Super+B`            | Bluetooth (bluetui, floating terminal)                                             |
-| `Super+M`            | Audio mixer (wiremix, floating terminal)                                           |
+| `Super+M`            | Settings: btop, systemd, audio, Wi-Fi, Bluetooth TUIs as tmux tabs (floating)      |
 | `Super+V`            | Clipboard history; the choice is copied back                                       |
 | `Super+S`            | Screenshot: screen/window/selection → copy/edit/save (`~/Pictures/screenshots`)    |
 | `Super+Space`        | System info notification: time, battery, volume, network, Bluetooth, workspaces    |
@@ -49,6 +47,8 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+Shift+F`                   | Switch focus between tiled and floating windows                 |
 | `Super+Z`                         | Fullscreen                                                      |
 | `Super+Tab`                       | Toggle split / tabbed layout                                    |
+| `Super+X`                         | Monocle: whole workspace as tabs; again restores the layout     |
+| `Super+B` / `Super+U`             | Open the next window beside / below this one                    |
 | `Super+O` / `Super+P`             | Focus child / parent container                                  |
 | `Super` + left drag / right drag  | Move / resize a window                                          |
 | `Super+-` / `Super+=`             | Inner gaps smaller / larger                                     |
@@ -56,6 +56,41 @@ Day-to-day reference for the sway desktop and terminal setup on `malevich`. Ever
 | `Super+Backspace`                 | Reset gaps                                                      |
 | `Super+Shift+D`                   | Send window to the scratchpad                                   |
 | `Super+D`                         | Show/hide scratchpad windows (cycles if several)                |
+
+### Arranging tiled windows
+
+A workspace is a tree. Windows are leaves; containers lay out their children side by
+side (`splith`), top to bottom (`splitv`) or as tabs. A new window opens next to the
+focused one, inside the same container.
+
+**Split direction.** Every window carries a direction for the *next* window opened next
+to it: beside (`Super+B`, `splith`) or below (`Super+U`, `splitv`). sway does this by
+wrapping the window in a new container of that direction, which is how nesting happens.
+
+**autotiling** (a session service) sets that direction on every focus change: beside if
+the window is wider than tall, below if taller. Left alone, windows spiral:
+
+```
+A, B, C, D  →  A | (B / (C | D))
+```
+
+To choose yourself, press `Super+B` or `Super+U` *just before* opening the window. Any
+focus change in between and autotiling decides again.
+
+Example, three columns with the right one split: open A, B, C (gives `A | (B / C)`),
+focus A, `Super+B`, open D → `A | D | (B / C)`.
+
+**Rearranging what is already open:**
+
+- `Super+Shift+H/J/K/L` moves a window. Next to a neighbour, the first press moves it
+  *into* the neighbour's container (autotiling wraps every window in one, so it joins
+  that window in its split direction); the next press moves it past.
+- `Super+P` / `Super+O` select the parent / child container, so moves, resizes,
+  `Super+Tab` and `Super+Q` act on the whole group. autotiling's wrappers are invisible,
+  so the first `Super+P` may seem to do nothing; press again. `Super+Q` on a container
+  closes every window in it.
+- `Super+Tab` tabs the focused window's container; `Super+X` tabs the whole workspace
+  and puts the layout back when pressed again.
 
 ### Workspaces and outputs
 
