@@ -1,10 +1,10 @@
-# menushot: screenshot menu. Pick the area (screen, selection), then copy, edit or save.
+# menushot: screenshot menu. Pick the area (focused output, selection), then copy, edit or save.
 # `menushot AREA [ACTION]` skips the menus, e.g. `menushot selection copy`.
 
 dir=${XDG_PICTURES_DIR:-$HOME/Pictures}/screenshots
 
 # Nerd Font (Material Design) icons
-screen=$'\U000F0379 Screen'
+focused=$'\U000F0379 Focused'
 selection=$'\U000F0A6D Selection'
 copy=$'\U000F018F Copy'
 edit=$'\U000F03EB Edit'
@@ -26,8 +26,8 @@ shown=""
 
 if [ -z "$area" ]; then
 	shown=1
-	case $(menu "$screen" "$selection") in
-	"$screen") area=screen ;;
+	case $(menu "$focused" "$selection") in
+	"$focused") area=focused ;;
 	"$selection") area=selection ;;
 	*) exit 1 ;;
 	esac
@@ -44,7 +44,7 @@ if [ -z "$action" ]; then
 fi
 
 case $area in
-screen)
+focused)
 	# Focused output only (dwl's status, see dwl-startup), else every output side by side
 	output=$(awk '$2 == "selmon" && $3 == 1 {print $1}' "${XDG_RUNTIME_DIR:-/run/user/$UID}/dwl/status" 2>/dev/null)
 	# Let the menu disappear before grabbing the screen
@@ -57,7 +57,7 @@ selection)
 	grim_args=(-g "$geometry")
 	;;
 *)
-	echo "Invalid area. Use: screen, selection" >&2
+	echo "Invalid area. Use: focused, selection" >&2
 	exit 1
 	;;
 esac
