@@ -1,7 +1,7 @@
 # Packaged by ./default.nix with writeShellApplication, which adds the shebang,
 # strict mode (errexit, nounset, pipefail) and the runtime PATH.
 #
-# theme: one light/dark switch for foot, neovim, sway, fuzzel, mako, zathura and
+# theme: one light/dark switch for foot, neovim, dwl, fuzzel, mako, zathura and
 # qutebrowser (Bamboo), plus GTK's light/dark preference.
 #
 #   theme                 print the current mode
@@ -11,10 +11,10 @@
 #
 # State: ~/.local/state/theme/mode. foot.ini includes ~/.local/state/theme/foot.ini,
 # so new foot servers start in the right mode; running ones get SIGUSR1/SIGUSR2.
-# sway, fuzzel, mako and zathura include ~/.local/state/theme/{sway,fuzzel.ini,mako,
-# zathura}, copies of their colors-dark/colors-light files. A switch sends the sway
-# colours with swaymsg, runs `makoctl reload` and asks running zathuras to re-read
-# their config over D-Bus; fuzzel reads its file on every launch.
+# fuzzel, mako and zathura include ~/.local/state/theme/{fuzzel.ini,mako,zathura},
+# copies of their colors-dark/colors-light files. A switch runs `makoctl reload` and asks
+# running zathuras to re-read their config over D-Bus; fuzzel reads its file on every
+# launch. dwl has both palettes built in and reads the mode file at start and on SIGUSR1.
 # qutebrowser's theme.py reads the mode file itself; a running qutebrowser gets
 # `:config-source`. GTK: gsettings color-scheme (GTK4/libadwaita, and Firefox and
 # others through the settings portal) and gtk-theme Adwaita/Adwaita-dark (GTK3).
@@ -31,7 +31,6 @@ CONF=${XDG_CONFIG_HOME:-$HOME/.config}
 # state file <- source per mode (missing sources are skipped)
 copies() {
     printf '%s\n' \
-        "sway       $CONF/sway/colors-$1" \
         "fuzzel.ini $CONF/fuzzel/colors-$1.ini" \
         "mako       $CONF/mako/colors-$1" \
         "zathura    $CONF/zathura/colors-$1"
@@ -61,13 +60,8 @@ state_complete() {
     done < <(copies "$(current)")
 }
 
-notify_sway() {
-    local file=$STATE_DIR/sway cmds
-    [[ -f $file ]] && command -v swaymsg >/dev/null || return 0
-    # One command per line, comment lines dropped ('#' inside a line is a colour),
-    # joined with ';' for a single call
-    cmds=$(sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$file" | paste -sd ';')
-    [[ -n $cmds ]] && swaymsg -q -- "$cmds" >/dev/null 2>&1 || true
+notify_dwl() {
+    pkill -USR1 -u "$USER" -x dwl 2>/dev/null || true
 }
 
 notify_mako() {
@@ -121,7 +115,7 @@ switch() {
     [[ $mode == "$(current)" && -z $force ]] && state_complete && return 0
     write_state "$mode"
     notify_foot "$mode"
-    notify_sway
+    notify_dwl
     notify_mako
     notify_zathura
     notify_qutebrowser

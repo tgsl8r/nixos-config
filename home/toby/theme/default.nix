@@ -1,4 +1,4 @@
-# Light/dark switching shared by foot, neovim, GTK and the sway desktop.
+# Light/dark switching shared by foot, neovim, GTK and the dwl desktop.
 # The script keeps its state in ~/.local/state/theme; see theme.sh for details.
 { lib, pkgs, ... }:
 let
@@ -7,13 +7,12 @@ let
     text = builtins.readFile ./theme.sh;
     runtimeInputs = with pkgs; [
       coreutils
-      gnused
       gawk
       procps # pgrep, pkill
       systemd # busctl
       glib # gsettings
     ];
-    # Programs it signals (nvim, swaymsg, makoctl, qutebrowser) are found on the
+    # Programs it signals (nvim, makoctl, qutebrowser) are found on the
     # user's PATH, and skipped when they aren't installed.
   };
 in

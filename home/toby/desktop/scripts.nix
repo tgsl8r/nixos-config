@@ -1,5 +1,5 @@
 # Desktop helper scripts. strict = false for scripts written without `set -euo pipefail`.
-# Programs from the system or the running session (swaymsg, bluetoothctl, wpctl,
+# Programs from the system or the running session (bluetoothctl, wpctl,
 # systemctl, tlpctl) come from the inherited PATH.
 {
   config,
@@ -41,16 +41,8 @@ let
   scripts = [
     lock
     idle-inhibit
-    (mk "dropdown" {
-      deps = with pkgs; [
-        jq
-        foot
-      ];
-    })
-    (mk "monocle" { deps = [ pkgs.jq ]; })
     (mk "settings" {
       deps = [
-        pkgs.jq
         pkgs.foot
         config.programs.tmux.package
         config.programs.btop.package
@@ -83,7 +75,7 @@ let
         slurp
         swappy
         wl-clipboard
-        jq
+        gawk
         libnotify
         xdg-utils
       ];
