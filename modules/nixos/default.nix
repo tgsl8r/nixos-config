@@ -3,6 +3,7 @@
   imports = [
     ./containers.nix
     ./dwl.nix
+    ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
     ./sway.nix
