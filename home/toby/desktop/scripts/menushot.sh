@@ -68,7 +68,8 @@ copy)
 		notify "Screenshot copied" "$area to clipboard"
 	;;
 edit)
-	grim "${grim_args[@]}" - | swappy -f -
+	mkdir -p "$dir"
+	grim "${grim_args[@]}" - | satty --filename -
 	;;
 save)
 	mkdir -p "$dir"

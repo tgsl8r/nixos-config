@@ -73,7 +73,7 @@ let
         fuzzel
         grim
         slurp
-        swappy
+        satty
         wl-clipboard
         gawk
         libnotify

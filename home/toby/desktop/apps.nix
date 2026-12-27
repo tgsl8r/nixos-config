@@ -75,12 +75,18 @@ in
     mpv.enable = true;
     yt-dlp.enable = true;
     imv.enable = true;
-    swappy = {
+    satty = {
       enable = true;
-      # Its Save button writes next to menushot's saves
-      settings.Default = {
-        save_dir = "$HOME/Pictures/screenshots";
-        save_filename_format = "edit-%Y%m%d-%H%M%S.png";
+      # Ctrl+S saves next to menushot's saves; Enter copies; both exit
+      settings.general = {
+        output-filename = "~/Pictures/screenshots/edit-%Y%m%d-%H%M%S.png";
+        copy-command = "${pkgs.wl-clipboard}/bin/wl-copy";
+        early-exit = [
+          "copy"
+          "save"
+        ];
+        # Default is empty in 0.22.0, despite the README
+        actions-on-enter = [ "save-to-clipboard" ];
       };
     };
 
