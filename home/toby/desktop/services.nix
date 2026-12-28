@@ -1,4 +1,4 @@
-# Session services, bound to graphical-session.target via wayland.systemd.target (sway.nix).
+# Session services, bound to graphical-session.target via wayland.systemd.target (session.nix).
 { config, pkgs, ... }:
 let
   lock = "${config.home.profileDirectory}/bin/lock -fork-on-lock";
@@ -47,7 +47,7 @@ in
       };
     };
 
-    # Output layouts. Find descriptions with: swaymsg -t get_outputs
+    # Output layouts. Find descriptions with: nix run nixpkgs#wlr-randr
     kanshi = {
       enable = true;
       settings = [
@@ -139,11 +139,6 @@ in
     cliphist = {
       enable = true;
       allowImages = true;
-    };
-
-    autotiling = {
-      enable = true;
-      systemdTarget = "sway-session.target";
     };
 
     # polkit password prompts

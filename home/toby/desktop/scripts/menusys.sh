@@ -81,7 +81,6 @@ case $chosen in
         fi
         ;;
     "$log_out")
-        #swaymsg exit
         loginctl terminate-session "${XDG_SESSION_ID-}"
         ;;
 esac

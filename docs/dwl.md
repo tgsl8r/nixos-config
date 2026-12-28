@@ -139,5 +139,4 @@ Until dwl is rebased you can't rebuild the system with the new lock file. Either
 ## If a new build is broken
 
 - Pick the previous generation in the boot menu, or `sudo nixos-rebuild switch --rollback`.
-- While sway is still installed, log in to sway from the greeter.
 - A TTY always works (Ctrl+Alt+F2).

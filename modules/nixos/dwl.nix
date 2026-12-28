@@ -47,11 +47,32 @@ in
     ${pkgs.systemd}/bin/systemctl --user stop graphical-session.target
   '';
 
-  # What programs.sway brings and programs.dwl doesn't (wayland-session.nix), so dropping sway changes nothing
-  security.polkit.enable = true;
+  services = {
+    # dwl on every login, no session menu
+    greetd = {
+      enable = true;
+      useTextGreeter = true;
+      settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd /etc/xdg/dwl-session";
+    };
+
+    # mnt/umnt (udisksctl), no automount
+    udisks2.enable = true;
+
+    # What programs.dwl leaves out (nixpkgs' wayland-session.nix sets these for other compositors)
+    graphical-desktop.enable = true;
+    xserver.desktopManager.runXdgAutostartIfNone = true;
+  };
+
+  security = {
+    # waylock (the `lock` script) authenticates through PAM
+    pam.services.waylock = { };
+    polkit.enable = true;
+  };
+
+  # bluetui, notif
+  hardware.bluetooth.enable = true;
+
   programs.dconf.enable = true;
-  services.graphical-desktop.enable = true;
-  services.xserver.desktopManager.runXdgAutostartIfNone = true;
   xdg.portal = {
     wlr.enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];

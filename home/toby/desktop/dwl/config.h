@@ -12,7 +12,7 @@ static const unsigned int snap             = 32; /* snap pixel */
 static const int hide_cursor_when_typing   = 1;
 /* turned off while the lid is closed, unless it is the only output */
 static const char *lid_output              = "eDP-1";
-/* Bamboo [0] dark, [1] light (colors/sway-*): picked by ~/.local/state/theme/mode, re-read on SIGUSR1 */
+/* Bamboo [0] dark, [1] light: picked by ~/.local/state/theme/mode, re-read on SIGUSR1 */
 static const float rootcolor[][4]          = {COLOR(0x1c1e1bff), COLOR(0xc7c7afff)};
 static const float bordercolor[][4]        = {COLOR(0x2f312cff), COLOR(0xeaead0ff)};
 static const float focuscolor[][4]         = {COLOR(0xdbb651ff), COLOR(0xa77b00ff)};

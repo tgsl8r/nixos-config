@@ -96,8 +96,8 @@
     # org.freedesktop.UPower.PowerProfiles).
     dbus.packages = [ config.services.tlp.pd.package ];
 
-    # Lid: suspend only on battery with no external display; otherwise sway just
-    # turns the built-in screen off (bindswitch in the sway config).
+    # Lid: suspend only on battery with no external display; otherwise dwl just
+    # turns the built-in screen off (lid patch, home/<user>/desktop/dwl).
     logind.settings.Login = {
       HandleLidSwitch = "suspend";
       HandleLidSwitchExternalPower = "ignore";

@@ -5,17 +5,17 @@ Day-to-day reference for the dwl desktop and terminal setup on `malevich`. Every
 | Area | Configured in |
 | --- | --- |
 | dwl: keys, rules, colours, input (compiled in) | `home/toby/desktop/dwl/config.h`; patches in `home/toby/desktop/dwl/patches/`. Changing them: [dwl.md](dwl.md) |
-| dwl session (startup, `dwl-session.target`, portals, polkit) | `modules/nixos/dwl.nix`, `modules/nixos/dwl-startup.sh` |
+| dwl session (startup, `dwl-session.target`, portals, polkit), greetd login, waylock PAM, udisks, bluetooth | `modules/nixos/dwl.nix`, `modules/nixos/dwl-startup.sh` |
 | Session services (kanshi, swayidle, mako, cliphist, foot server) | `home/toby/desktop/services.nix` |
 | fuzzel, zathura, qutebrowser, mpv, imv, pass, gpg, default apps | `home/toby/desktop/apps.nix` (qutebrowser's files in `home/toby/desktop/qutebrowser/`) |
 | Helper scripts | `home/toby/desktop/scripts/*.sh`, packaged by `scripts.nix` |
 | Light/dark colours | `home/toby/desktop/colors/`, dwl's in `config.h`, foot palettes in `home/toby/foot.nix` |
-| greetd login, waylock PAM, udisks, bluetooth; sway (fallback session) | `modules/nixos/sway.nix`, sway config in `home/toby/desktop/sway/` |
 | Lid switch, TLP, hibernate | `hosts/malevich/power.nix` |
 | Key remapping (Caps = Esc/Ctrl, Copilot = Meta) | `modules/nixos/keyd.nix` |
+| quickemu VMs, SPICE USB redirection, KVM MSRs; flatpak | `modules/nixos/virtualisation.nix`, `modules/nixos/flatpak.nix` |
 | zsh, tmux, foot, neovim tools | `home/toby/shell/`, `home/toby/tmux/`, `home/toby/foot.nix`, `home/toby/nvim.nix` |
 
-**Logging in.** The greeter (tuigreet) starts sway by default for now; press `F3` and pick dwl. sway stays as the fallback until phase 7c of PLAN.md removes it.
+**Logging in.** The greeter (tuigreet) starts dwl; there is no session menu.
 
 ## How dwl arranges windows
 
@@ -184,7 +184,7 @@ On `PATH` from the user profile.
 | `polkit-gnome.service`                        | polkit password prompts                              |
 | `foot.service`                                | foot server for `footclient`                         |
 
-The units hang off `graphical-session.target`, so the sway session gets them too (sway also starts `autotiling.service`). When dwl exits, the session script stops `graphical-session.target` and with it every unit. mako has no unit: D-Bus starts it on the first notification.
+The units hang off `graphical-session.target`, which `dwl-session.target` pulls in. When dwl exits, the session script stops `graphical-session.target` and with it every unit. mako has no unit: D-Bus starts it on the first notification.
 
 ```sh
 # Overview
@@ -215,6 +215,21 @@ networkctl                                  # links and their state (wired, wlan
 ```
 
 logind (lid settings) is reloaded automatically when a switch changes its config.
+
+## Virtualisation
+
+quickemu runs each VM from a `.conf` that sits next to its disk, so run these from a directory for VMs (e.g. `~/vms`). Use `--display spice` to get USB redirection, clipboard sharing and the shared folder. The default `gtk` display has none of them.
+
+```sh
+quickget ubuntu 24.04                              # download the ISO and write ubuntu-24.04.conf
+quickget windows 11                                # also works for macos, fedora, ... (`quickget` lists them)
+quickemu --vm ubuntu-24.04.conf --display spice    # boot; spicy viewer (USB: Input > Select USB devices)
+quickemu --vm ubuntu-24.04.conf --display spice --viewer remote-viewer   # nicer viewer, multi-monitor
+quickemu --vm ubuntu-24.04.conf --snapshot create clean                  # snapshot (VM off); `apply clean` to restore
+quickemu --vm ubuntu-24.04.conf --kill             # force off
+```
+
+The shared folder is `~/Public`. Change it with `--public-dir DIR` or `public_dir=` in the `.conf`. Guests reach it through SPICE WebDAV, or 9p on Linux guests. SSH into a guest with `ssh -p 22220 user@localhost`; quickemu prints the actual port at boot.
 
 ## Logs
 
