@@ -27,7 +27,6 @@ nix-config/
 ├── docs/dwl.md               # dwl config and patches: change, export, rebuild, rebase
 ├── docs/templates.md         # project templates: spin off, develop, maintain
 ├── docs/distrobox.md         # existing projects in a distro container (escape hatch)
-├── PLAN.md                   # dotfiles migration plan (temporary)
 ├── CLAUDE.md                 # instructions for Claude Code
 └── .claude/                  # Claude Code settings + hooks
 ```

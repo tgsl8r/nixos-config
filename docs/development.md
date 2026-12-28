@@ -1,6 +1,6 @@
 # Development environments
 
-How per-project toolchains work on this setup ("the Nix way"), and what's still to do. Project templates and how to use them: [templates.md](templates.md). Existing projects in a distro container meanwhile: [distrobox.md](distrobox.md). Remaining work: PLAN.md phase 6.
+How per-project toolchains work on this setup ("the Nix way"), and what's still to do. Project templates and how to use them: [templates.md](templates.md). Existing projects in a distro container meanwhile: [distrobox.md](distrobox.md).
 
 ## What's in place
 
@@ -79,7 +79,7 @@ Why not containers first:
 
 The same `flake.nix` works on the work Mac with only Nix installed (no nix-darwin needed for dev shells), so project environments are identical on both machines. That replaces mise, which only pinned versions, not whole package sets.
 
-## To do (PLAN.md phase 6)
+## To do
 
 1. [x] **Flake templates** (`templates/`): rust, go, python (uv), c (make), cpp (CMake), vite-react. Manual: [templates.md](templates.md).
 2. **`programs.nix-ld`:** enable it, likely when Python work starts.
