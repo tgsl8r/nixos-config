@@ -13,6 +13,7 @@ Day-to-day reference for the dwl desktop and terminal setup on `malevich`. Every
 | greetd login, waylock PAM, udisks, bluetooth; sway (fallback session) | `modules/nixos/sway.nix`, sway config in `home/toby/desktop/sway/` |
 | Lid switch, TLP, hibernate | `hosts/malevich/power.nix` |
 | Key remapping (Caps = Esc/Ctrl, Copilot = Meta) | `modules/nixos/keyd.nix` |
+| quickemu VMs, SPICE USB redirection, KVM MSRs; flatpak | `modules/nixos/virtualisation.nix`, `modules/nixos/flatpak.nix` |
 | zsh, tmux, foot, neovim tools | `home/toby/shell/`, `home/toby/tmux/`, `home/toby/foot.nix`, `home/toby/nvim.nix` |
 
 **Logging in.** The greeter (tuigreet) starts sway by default for now; press `F3` and pick dwl. sway stays as the fallback until phase 7c of PLAN.md removes it.
@@ -215,6 +216,21 @@ networkctl                                  # links and their state (wired, wlan
 ```
 
 logind (lid settings) is reloaded automatically when a switch changes its config.
+
+## Virtualisation
+
+quickemu runs each VM from a `.conf` that sits next to its disk, so run these from a directory for VMs (e.g. `~/vms`). Use `--display spice` to get USB redirection, clipboard sharing and the shared folder. The default `gtk` display has none of them.
+
+```sh
+quickget ubuntu 24.04                              # download the ISO and write ubuntu-24.04.conf
+quickget windows 11                                # also works for macos, fedora, ... (`quickget` lists them)
+quickemu --vm ubuntu-24.04.conf --display spice    # boot; spicy viewer (USB: Input > Select USB devices)
+quickemu --vm ubuntu-24.04.conf --display spice --viewer remote-viewer   # nicer viewer, multi-monitor
+quickemu --vm ubuntu-24.04.conf --snapshot create clean                  # snapshot (VM off); `apply clean` to restore
+quickemu --vm ubuntu-24.04.conf --kill             # force off
+```
+
+The shared folder is `~/Public`. Change it with `--public-dir DIR` or `public_dir=` in the `.conf`. Guests reach it through SPICE WebDAV, or 9p on Linux guests. SSH into a guest with `ssh -p 22220 user@localhost`; quickemu prints the actual port at boot.
 
 ## Logs
 
