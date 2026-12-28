@@ -6,7 +6,6 @@
     ./flatpak.nix
     ./fonts.nix
     ./keyd.nix
-    ./sway.nix
     ./virtualisation.nix
   ];
 

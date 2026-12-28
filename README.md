@@ -21,7 +21,7 @@ nix-config/
 ├── home/<user>/
 │   ├── default.nix           # home-manager entry point: imports one module per topic
 │   ├── <topic>.nix | <topic>/ # e.g. git.nix, shell/; raw config files sit next to their module
-│   └── desktop/              # sway session, services, apps, helper scripts
+│   └── desktop/              # dwl session, services, apps, helper scripts
 ├── templates/<name>/         # project flake templates (`nix flake init -t`)
 ├── docs/usage.md             # keybindings, helper commands, services, logs
 ├── docs/dwl.md               # dwl config and patches: change, export, rebuild, rebase
@@ -208,7 +208,7 @@ rustup toolchain install nightly --component rustfmt   # nvim format-on-save use
 
 ### 4. Check the machine
 
-- Desktop: log in to sway and go through [docs/usage.md](docs/usage.md) (menus, theme toggle, lock, idle, kanshi).
+- Desktop: log in and go through [docs/usage.md](docs/usage.md) (menus, theme toggle, lock, idle, kanshi).
 - Power (malevich): `sudo tlp-stat -p -b` shows no warnings, charge thresholds 75/80, driver `amd-pstate-epp`; `tlpctl list` works.
 - Hibernate: `systemctl hibernate`, then check it resumes into the session.
 - Firefox tabs from the old machine, if wanted: `ff-backup backup` there, `ff-backup restore` here.
