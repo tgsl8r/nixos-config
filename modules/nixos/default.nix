@@ -5,6 +5,7 @@
     ./dwl.nix
     ./flatpak.nix
     ./fonts.nix
+    ./gaming.nix
     ./keyd.nix
     ./virtualisation.nix
   ];
@@ -21,7 +22,13 @@
     };
   };
 
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" ];
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "claude-code"
+      "steam"
+      "steam-unwrapped"
+    ];
 
   programs = {
     git.enable = true;
