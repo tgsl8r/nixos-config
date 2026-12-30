@@ -4,7 +4,7 @@ Flake managing NixOS + home-manager. One host today (malevich); more hosts will 
 
 ## Layout
 - hosts/<host>/  host-specific config and hardware
-- modules/nixos/ shared NixOS modules (affects every host)
+- modules/nixos/ default.nix is the baseline for every host; other modules are opt-in, imported by hosts/<host>/default.nix
 - home/<user>/   home-manager config
 
 ## Rules

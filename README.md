@@ -17,7 +17,9 @@ nix-config/
 ├── hosts/<host>/
 │   ├── default.nix           # host-specific NixOS config
 │   └── hardware-configuration.nix
-├── modules/nixos/            # shared NixOS modules (applied to every host)
+├── modules/nixos/
+│   ├── default.nix           # baseline applied to every host
+│   └── <topic>.nix           # opt-in modules, imported by hosts/<host>/default.nix
 ├── home/<user>/
 │   ├── default.nix           # home-manager entry point: imports one module per topic
 │   ├── <topic>.nix | <topic>/ # e.g. git.nix, shell/; raw config files sit next to their module
@@ -62,7 +64,7 @@ Run commands from the repo root. To run them from anywhere, use `~/nix-config#ma
 ### Change something
 
 1. Edit the relevant file:
-   - System-wide or host-level: `hosts/<host>/default.nix`, or a shared module in `modules/nixos/`.
+   - System-wide or host-level: `hosts/<host>/default.nix`, or a module in `modules/nixos/` (baseline in `default.nix`; anything optional in its own file, imported by each host that wants it).
    - User-level (dotfiles, CLI tools, git, shell, editor): the topic module in `home/<user>/`. A new topic gets its own file, imported from `home/<user>/default.nix`.
 2. `git add`. **Flakes ignore untracked files.**
 3. `nix flake check` (or at least `nixos-rebuild build --flake .#malevich`).
@@ -243,11 +245,11 @@ Typical loop: Claude edits, then runs `nix flake check` and `nixos-rebuild build
   nix eval .#nixosConfigurations.malevich.config.home-manager.users --apply builtins.attrNames
   ```
 - **Shell, `PATH` or alias changes not showing:** open a new terminal. `home.sessionVariables` may need a re-login.
-- **Unfree package refused:** add it to `nixpkgs.config.allowUnfreePredicate` in `modules/nixos/`.
+- **Unfree package refused:** add its name to `nixpkgs.config.allowUnfreePackages` in the module that uses it (the list merges across modules).
 
 ## Adding a new host (later)
 
 1. Install NixOS on the machine and copy its `hardware-configuration.nix` to `hosts/<newhost>/`.
-2. Create `hosts/<newhost>/default.nix`. Keep it thin and reuse `modules/`.
+2. Create `hosts/<newhost>/default.nix`. Keep it thin: import the `modules/nixos/<topic>.nix` modules it needs.
 3. Add `nixosConfigurations.<newhost> = mkHost { hostname = "<newhost>"; user = "<user>"; };` and a matching entry in `checks`.
-4. `nix flake check` builds every host, so shared-module changes are caught everywhere.
+4. `nix flake check` builds every host, so module changes are caught on every host that imports them.
