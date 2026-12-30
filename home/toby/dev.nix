@@ -13,18 +13,22 @@
     (python3.withPackages (ps: [ ps.ipython ]))
   ];
 
-  programs.claude-code = {
-    enable = true;
-    # Merge declared settings into ~/.claude/settings.json; Claude Code also writes it
-    mutableSettings = true;
-  };
+  programs = {
+    helix.enable = true;
 
-  programs.uv = {
-    enable = true;
-    # Always use the Nix python above (or a dev shell's), never a downloaded one
-    settings = {
-      python-downloads = "never";
-      python-preference = "only-system";
+    claude-code = {
+      enable = true;
+      # Merge declared settings into ~/.claude/settings.json; Claude Code also writes it
+      mutableSettings = true;
+    };
+
+    uv = {
+      enable = true;
+      # Always use the Nix python above (or a dev shell's), never a downloaded one
+      settings = {
+        python-downloads = "never";
+        python-preference = "only-system";
+      };
     };
   };
 }

@@ -25,10 +25,6 @@
       statix
       deadnix
       nvd
-
-      # terminal
-      jq
-      helix
     ];
   };
 }

@@ -87,6 +87,7 @@ in
 
     fd.enable = true;
     ripgrep.enable = true;
+    jq.enable = true;
 
     yazi = {
       enable = true;
