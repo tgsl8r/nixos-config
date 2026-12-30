@@ -13,6 +13,12 @@
     (python3.withPackages (ps: [ ps.ipython ]))
   ];
 
+  programs.claude-code = {
+    enable = true;
+    # Merge declared settings into ~/.claude/settings.json; Claude Code also writes it
+    mutableSettings = true;
+  };
+
   programs.uv = {
     enable = true;
     # Always use the Nix python above (or a dev shell's), never a downloaded one

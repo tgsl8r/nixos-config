@@ -29,7 +29,6 @@
       # terminal
       jq
       helix
-      claude-code
     ];
   };
 }
