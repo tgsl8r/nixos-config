@@ -25,6 +25,7 @@ dwl has no runtime config and no reload. Its `config.h` and patches are compiled
 | 0006 | hide-cursor-when-typing | dwl-patches `hide-cursor-when-typing` | One hand-merged hunk in `axisnotify` |
 | 0007 | Lid switch | own | `lid_output` off while the lid is closed, unless it's the only output |
 | 0008 | Light/dark colours | own | Palette from `~/.local/state/theme/mode`, re-read on `SIGUSR1` |
+| 0009 | Centre floating windows | own | New floating windows no rule places (dialogs, fixed-size) open centred |
 
 Upstream patches were applied with `--exclude=config.def.h`: we never build from `config.def.h`, so their options are set in our `config.h` instead.
 

@@ -1,0 +1,65 @@
+Subject: [PATCH] Centre new floating windows
+
+Dialogs, fixed-size windows and other floating clients no rule places
+open centred on their monitor instead of at its top-left corner.
+---
+diff --git a/dwl.c b/dwl.c
+index af378a4..8a13c8b 100644
+--- a/dwl.c
++++ b/dwl.c
+@@ -276,8 +276,9 @@ typedef struct {
+ 
+ /* function declarations */
+ static void applybounds(Client *c, struct wlr_box *bbox);
+-static void applyrules(Client *c);
++static int applyrules(Client *c);
+ static void arrange(Monitor *m);
++static void centrefloating(Client *c);
+ static void arrangelayer(Monitor *m, struct wl_list *list,
+ 		struct wlr_box *usable_area, int exclusive);
+ static void arrangelayers(Monitor *m);
+@@ -564,7 +565,7 @@ applybounds(Client *c, struct wlr_box *bbox)
+ 		c->geom.y = bbox->y;
+ }
+ 
+-void
++int
+ applyrules(Client *c)
+ {
+ 	/* rule matching */
+@@ -614,6 +615,23 @@ applyrules(Client *c)
+ 				.height = newheight,
+ 		}, 1);
+ 	}
++	return apply_resize;
++}
++
++void
++centrefloating(Client *c)
++{
++	/* Centre a floating client on its monitor, keeping its size */
++	struct wlr_box b;
++	if (!c->mon || (!c->isfloating && c->mon->lt[c->mon->sellt]->arrange))
++		return;
++	b = respect_monitor_reserved_area ? c->mon->w : c->mon->m;
++	resize(c, (struct wlr_box){
++			.x = b.x + MAX(0, (b.width - c->geom.width) / 2),
++			.y = b.y + MAX(0, (b.height - c->geom.height) / 2),
++			.width = c->geom.width,
++			.height = c->geom.height,
++	}, 1);
+ }
+ 
+ void
+@@ -2155,8 +2173,9 @@ mapnotify(struct wl_listener *listener, void *data)
+ 	if ((p = client_get_parent(c))) {
+ 		c->isfloating = 1;
+ 		setmon(c, p->mon, p->tags);
+-	} else {
+-		applyrules(c);
++		centrefloating(c);
++	} else if (!applyrules(c)) {
++		centrefloating(c);
+ 	}
+ 	printstatus();
+ 
