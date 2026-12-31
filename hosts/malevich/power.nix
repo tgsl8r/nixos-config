@@ -96,10 +96,19 @@
     # org.freedesktop.UPower.PowerProfiles).
     dbus.packages = [ config.services.tlp.pd.package ];
 
+    # Low battery: poweralertd notifies (home services.nix); HybridSleep at the action level
+    upower = {
+      enable = true;
+      percentageLow = 15;
+      percentageCritical = 7;
+      percentageAction = 4;
+      criticalPowerAction = "HybridSleep";
+    };
+
     # Lid: suspend only on battery with no external display; otherwise dwl just
     # turns the built-in screen off (lid patch, home/<user>/desktop/dwl).
     logind.settings.Login = {
-      HandleLidSwitch = "suspend";
+      HandleLidSwitch = "suspend-then-hibernate";
       HandleLidSwitchExternalPower = "ignore";
       HandleLidSwitchDocked = "ignore";
     };
@@ -125,6 +134,7 @@
   # Bluetooth adapter off at boot
   hardware.bluetooth.powerOnBoot = false;
 
+  # Suspends use suspend-then-hibernate: no HibernateDelaySec, so it hibernates below 5%
   # Hibernate: resume from the LUKS swap (unlocked in the initrd, see default.nix)
   boot.resumeDevice = "/dev/mapper/luks-8b30b94a-38dc-4b23-be00-391322a59fd4";
 }

@@ -40,6 +40,10 @@ in
           height = 400;
           history = 0;
         };
+        # poweralertd: body only, the title is just the battery model
+        "app-name=poweralertd" = {
+          format = "%b";
+        };
         "urgency=critical" = {
           border-size = 2;
           default-timeout = 0;
@@ -127,7 +131,7 @@ in
         }
         {
           timeout = 900;
-          command = ''[ "$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/AC/online)" = 0 ] && ${pkgs.systemd}/bin/systemctl suspend'';
+          command = ''[ "$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/AC/online)" = 0 ] && ${pkgs.systemd}/bin/systemctl suspend-then-hibernate'';
         }
       ];
       events = {
@@ -139,6 +143,16 @@ in
     cliphist = {
       enable = true;
       allowImages = true;
+    };
+
+    # Battery and AC notifications from UPower (enabled in the host power.nix)
+    # Line power ignored: the battery's charging/discharging notification covers plug/unplug
+    poweralertd = {
+      enable = true;
+      extraArgs = [
+        "-i"
+        "line power"
+      ];
     };
 
     # polkit password prompts

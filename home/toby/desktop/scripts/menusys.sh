@@ -61,7 +61,7 @@ case $chosen in
     # -fork-on-lock: lock returns once the screen is locked (plain waylock only
     # returns after unlocking, so the suspend would never happen while away).
     "$suspend")
-        lock -fork-on-lock && systemctl suspend
+        lock -fork-on-lock && systemctl suspend-then-hibernate
         ;;
     "$hibernate")
         lock -fork-on-lock && systemctl hibernate
