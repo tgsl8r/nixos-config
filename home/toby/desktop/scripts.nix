@@ -113,6 +113,19 @@ let
         util-linux
       ];
     })
+    (mk "vm" {
+      strict = true;
+      deps = with pkgs; [
+        quickemu
+        qemu-utils
+        virt-viewer
+        fzf
+        socat
+        gawk
+        gnused
+        util-linux
+      ];
+    })
     (mk "ff-backup" {
       strict = true;
       # awk programs in single quotes

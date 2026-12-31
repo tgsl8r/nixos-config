@@ -13,12 +13,22 @@
     (python3.withPackages (ps: [ ps.ipython ]))
   ];
 
-  programs.uv = {
-    enable = true;
-    # Always use the Nix python above (or a dev shell's), never a downloaded one
-    settings = {
-      python-downloads = "never";
-      python-preference = "only-system";
+  programs = {
+    helix.enable = true;
+
+    claude-code = {
+      enable = true;
+      # Merge declared settings into ~/.claude/settings.json; Claude Code also writes it
+      mutableSettings = true;
+    };
+
+    uv = {
+      enable = true;
+      # Always use the Nix python above (or a dev shell's), never a downloaded one
+      settings = {
+        python-downloads = "never";
+        python-preference = "only-system";
+      };
     };
   };
 }

@@ -1,14 +1,6 @@
-{ lib, user, ... }:
+# Baseline for every host; other modules here are opt-in, imported per host.
+{ user, ... }:
 {
-  imports = [
-    ./containers.nix
-    ./dwl.nix
-    ./flatpak.nix
-    ./fonts.nix
-    ./keyd.nix
-    ./virtualisation.nix
-  ];
-
   nix = {
     settings.experimental-features = [
       "nix-command"
@@ -21,7 +13,8 @@
     };
   };
 
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" ];
+  # Merges across modules; list unfree packages next to where they are used
+  nixpkgs.config.allowUnfreePackages = [ "claude-code" ];
 
   programs = {
     git.enable = true;

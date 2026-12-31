@@ -25,11 +25,6 @@
       statix
       deadnix
       nvd
-
-      # terminal
-      jq
-      helix
-      claude-code
     ];
   };
 }
