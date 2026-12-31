@@ -161,6 +161,7 @@ On `PATH` from the user profile.
 | `lock`                                                | Lock now (extra arguments go to waylock, e.g. `-fork-on-lock`)                                                                                                              |
 | `menusys`, `menuclip`, `menushot`                     | The menus above; `menushot focused\|selection [copy\|edit\|save]` skips the menus, e.g. `menushot selection copy` |
 | `ff-backup`                                           | Back up / restore Firefox's open windows and tabs                                                                                                                           |
+| `vm [CMD] [NAME]`                                     | quickemu VMs in `~/vms` (`VMS_DIR`): fzf picker with preview by default; `start`, `stop`, `kill`, `snapshot`, `new`, `delete`, `list`. `vm help` |
 | `bm [CMD]`                                            | buku bookmarks: `find` (default; fzf, Enter opens), `tag`, `read` (to-read queue; `ctrl-r` marks read), `add [URL]`, `edit`, `rm`, `menu`, `tags`, `stats`, `backup`. `bm help` |
 | `mnt [DEV]`                                           | Mount a removable drive with udisks (no sudo; unlocks LUKS first) and cd into it. No argument: pick with fzf. Tab completes drives                                          |
 | `umnt [-e] [DEV\|DIR]`                               | Unmount a drive from `mnt` and lock it if LUKS; `-e` also powers it off for removal. No argument: pick with fzf. Tab completes mounted drives                               |
@@ -218,13 +219,14 @@ logind (lid settings) is reloaded automatically when a switch changes its config
 
 ## Virtualisation
 
-quickemu runs each VM from a `.conf` that sits next to its disk, so run these from a directory for VMs (e.g. `~/vms`). Use `--display spice` to get USB redirection, clipboard sharing and the shared folder. The default `gtk` display has none of them.
+`vm` wraps the commands below for VMs in `~/vms`: Enter boots with remote-viewer (or reopens it), `ctrl-o` ACPI power-off, `ctrl-k` kill, `ctrl-s` snapshots, `ctrl-n` new VM from quickget's list, `ctrl-x` delete.
+
+quickemu runs each VM from a `.conf` that sits next to its disk, so run these from `~/vms` when using them directly. Use `--display spice` to get USB redirection, clipboard sharing and the shared folder. The default `gtk` display has none of them.
 
 ```sh
 quickget ubuntu 24.04                              # download the ISO and write ubuntu-24.04.conf
 quickget windows 11                                # also works for macos, fedora, ... (`quickget` lists them)
-quickemu --vm ubuntu-24.04.conf --display spice    # boot; spicy viewer (USB: Input > Select USB devices)
-quickemu --vm ubuntu-24.04.conf --display spice --viewer remote-viewer   # nicer viewer, multi-monitor
+quickemu --vm ubuntu-24.04.conf --display spice --viewer remote-viewer   # boot; USB: File > USB device selection
 quickemu --vm ubuntu-24.04.conf --snapshot create clean                  # snapshot (VM off); `apply clean` to restore
 quickemu --vm ubuntu-24.04.conf --kill             # force off
 ```
